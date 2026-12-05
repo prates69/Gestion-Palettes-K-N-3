@@ -35,37 +35,5 @@
         <!-- CONTENU PRINCIPAL -->
         <main class="max-w-6xl w-full mx-auto px-2 sm:px-4 py-2.5 sm:py-6 space-y-3 sm:space-y-5 flex-1">
 <!-- ... existing code ... -->
-        // =====================================================================
-        // DONNÉES INITIALES (VIDES AU DÉMARRAGE POUR ÉVITER TOUT EXEMPLE PAR DÉFAUT)
-        // =====================================================================
-        function getDefaultSeedData() {
-            return [];
-        }
-        // Initialisation propre des données en local
-        function initLocalData() {
-            let raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) {
-                const seed = getDefaultSeedData();
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-                return seed;
-            }
-            try {
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) return [];
-                // Filtre de sécurité : supprime d'éventuels exemples du 05/12 à 14 ou 15 palettes
-                const cleaned = parsed.filter(item => {
-                    if (!item) return false;
-                    const isExample0512 =
-                        item.date === "2026-12-05" &&
-                        (Number(item.palettesRecues) === 14 || Number(item.palettesLivrees) === 15);
-                    return !isExample0512;
-                });
-                if (cleaned.length !== parsed.length) {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
-                }
-                return cleaned;
-            } catch (e) {
-                return [];
-            }
-        }
+
 <!-- ... existing code ... -->
