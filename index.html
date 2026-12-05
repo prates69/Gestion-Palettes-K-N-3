@@ -38,15 +38,42 @@
         // =====================================================================
         // DONNÉES INITIALES (VIDES AU DÉMARRAGE POUR ÉVITER TOUT EXEMPLE PAR DÉFAUT)
         // =====================================================================
+        const memoryStorageFallback = {};
+
+        function safeReadStorage(key) {
+            try {
+                if (window.localStorage) {
+                    return window.localStorage.getItem(key);
+                }
+            } catch (e) {
+                // Repli mémoire si le stockage local est bloqué sur mobile
+            }
+            return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+                ? memoryStorageFallback[key]
+                : null;
+        }
+
+        function safeWriteStorage(key, value) {
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem(key, value);
+                }
+            } catch (e) {
+                // Repli mémoire si le stockage local est bloqué sur mobile
+            }
+            memoryStorageFallback[key] = value;
+        }
+
         function getDefaultSeedData() {
             return [];
         }
+
         // Initialisation propre des données en local
         function initLocalData() {
-            let raw = localStorage.getItem(STORAGE_KEY);
+            let raw = safeReadStorage(STORAGE_KEY);
             if (!raw) {
                 const seed = getDefaultSeedData();
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+                safeWriteStorage(STORAGE_KEY, JSON.stringify(seed));
                 return seed;
             }
             try {
@@ -61,7 +88,7 @@
                     return !isExample0512;
                 });
                 if (cleaned.length !== parsed.length) {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+                    safeWriteStorage(STORAGE_KEY, JSON.stringify(cleaned));
                 }
                 return cleaned;
             } catch (e) {
