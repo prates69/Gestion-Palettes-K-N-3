@@ -3,19 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Gestion Palettes K+N • AMY SERVICES</title>
+    <title>Gestion Palettes Europe K+N — AMY SERVICES</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
-        // Configuration des couleurs de marque A.M.Y SERVICES / K+N
+        // Palette officielle Kuehne + Nagel / A.M.Y SERVICES
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    },
                     colors: {
                         kn: {
-                            navy: '#00245D',
-                            blue: '#0033A0',
-                            light: '#EBF2FF',
-                            sky: '#00A9E0'
+                            navy: '#00264C',
+                            blue: '#003F7F',
+                            light: '#0073CF',
+                            pale: '#E6F1FA'
                         }
                     }
                 }
@@ -23,115 +29,110 @@
         };
     </script>
     <style>
-        /* Empêche le débordement horizontal et assure un rendu fluide sur mobile */
-        html, body {
-            max-width: 100%;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
-            background-color: #F4F7FB;
-            color: #0F172A;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-        canvas.sig-pad {
+        .sig-pad {
             touch-action: none;
-            background-color: #FFFFFF;
-            border: 1.5px dashed #CBD5E1;
-            border-radius: 0.75rem;
+            cursor: crosshair;
         }
+        .print-only { display: none; }
         @media print {
             .no-print { display: none !important; }
-            body { background-color: #FFFFFF !important; }
-            .print-shadow-none { box-shadow: none !important; border: 1px solid #E2E8F0 !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans">
 
-    <!-- ÉCRAN DE CONNEXION -->
-    <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-kn-navy via-kn-blue to-sky-800">
-        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 space-y-5">
-            <div class="text-center space-y-2">
-                <!-- Logo officiel A.M.Y SERVICES (image locale + repli vectoriel orbital) -->
-                <div id="login-amy-logo" class="inline-flex flex-col items-center gap-1.5 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm max-w-full">
-                    <img src="logo_entreprise.jpg" alt="Logo A.M.Y SERVICES — La qualité & un service exemplaire"
-                        class="max-h-24 w-auto object-contain"
-                        onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
-                    <div class="hidden flex-col items-center gap-1">
-                        <svg class="w-14 h-14 shrink-0" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Symbole A.M.Y SERVICES">
-                            <ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(-35 40 40)" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
-                            <ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(35 40 40)" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
-                            <ellipse cx="40" cy="40" rx="11" ry="28" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
-                            <circle cx="40" cy="40" r="6.5" fill="#0F172A"/>
-                            <circle cx="58" cy="21" r="4.2" fill="#0F172A"/>
-                            <circle cx="23" cy="57" r="4.2" fill="#0F172A"/>
-                        </svg>
-                        <div class="text-sm font-black tracking-[0.18em] text-slate-900">A.M.Y SERVICES</div>
-                        <div class="text-[9px] font-bold tracking-[0.14em] uppercase text-slate-600">La qualité &amp; un service exemplaire</div>
-                    </div>
-                </div>
-                <h1 class="text-xl font-extrabold text-kn-navy">Suivi Palettes Europe</h1>
-                <p class="text-xs text-slate-500">Tournées 1001 &amp; 1010 — Connexion chauffeur / exploitation</p>
+    <!-- EN-TÊTE IMPRIMABLE / PDF AVEC LOGO OFFICIEL A.M.Y SERVICES -->
+    <div class="print-only px-6 pt-6 pb-4 border-b-2 border-slate-900 mb-4">
+        <div class="flex items-center justify-between gap-4">
+            <div class="amy-logo-lockup" data-theme="light"></div>
+            <div class="text-right text-xs text-slate-700">
+                <p class="font-extrabold uppercase text-slate-900">Relevé Palettes Europe — Kuehne + Nagel</p>
+                <p>Tournées actives : <strong>1001</strong> (Saint-Priest / GX-178-MH) &amp; <strong>1010</strong> (Chaponnay / GX-105-MH)</p>
+                <p id="print-generated-date"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOÎTE DE MESSAGE / TOAST -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+    <!-- ÉCRAN DE CONNEXION SÉCURISÉ -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-kn-navy via-kn-blue to-slate-900">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-white/20">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-kn-light">Sous-traitance KUEHNE+NAGEL</span>
+                <span id="auth-mode-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                    Mode Local
+                </span>
             </div>
 
-            <form id="login-form" class="space-y-3.5">
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 mb-5 flex flex-col items-center justify-center shadow-inner">
+                <div class="amy-logo-lockup" data-theme="light"></div>
+                <span class="mt-2 text-[11px] font-extrabold uppercase tracking-wider text-kn-navy">Suivi Palettes Europe</span>
+            </div>
+
+            <p class="text-xs text-slate-500 mb-5 leading-relaxed">
+                Accès réservé aux conducteurs <strong>AMY SERVICES</strong> et au service retour quai <strong>Kuehne + Nagel</strong> (Tournées <strong>1001 Saint-Priest</strong> &amp; <strong>1010 Chaponnay</strong>).
+            </p>
+
+            <form id="login-form" class="space-y-4">
                 <div>
-                    <label for="login-email" class="block text-xs font-bold text-slate-700 mb-1">Identifiant / E-mail</label>
-                    <input type="text" id="login-email" placeholder="chauffeur@amy-services.fr"
-                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                    <label for="login-email" class="block text-xs font-bold text-slate-700 mb-1">Identifiant / E-mail professionnel</label>
+                    <input type="email" id="login-email" required placeholder="chauffeur@amy-services.fr"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-kn-light bg-slate-50">
                 </div>
                 <div>
                     <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1">Mot de passe</label>
-                    <input type="password" id="login-password" placeholder="••••"
-                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                    <input type="password" id="login-password" required placeholder="••••••••"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-kn-light bg-slate-50">
                 </div>
-                <button type="submit"
-                    class="w-full py-2.5 px-4 rounded-xl bg-kn-blue hover:bg-kn-navy text-white font-bold text-sm shadow transition">
-                    Se connecter
+                <button type="submit" id="btn-login-submit"
+                    class="w-full py-3.5 px-4 rounded-xl bg-kn-navy hover:bg-kn-blue text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <span>Se connecter</span>
                 </button>
             </form>
 
-            <div class="pt-2 border-t border-slate-100">
+            <div id="demo-access-box" class="mt-5 pt-5 border-t border-slate-200">
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 mb-3">
+                    <p class="text-[11px] text-kn-navy leading-relaxed">
+                        <strong>Mode autonome sans frais :</strong> Firebase n'est pas encore configuré. Vous pouvez utiliser immédiatement l'application en mode local sécurisé sur cet appareil.
+                    </p>
+                </div>
                 <button type="button" id="btn-demo-login"
-                    class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
-                    Accès rapide Démonstration Locale
+                    class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                    <span>Accès rapide Démonstration Locale</span>
                 </button>
             </div>
         </div>
-    </section>
+    </div>
 
     <!-- APPLICATION PRINCIPALE -->
-    <div id="app-screen" class="hidden min-h-screen flex-col">
+    <div id="app-shell" class="hidden flex-1 flex flex-col">
 
         <!-- EN-TÊTE COMPACT SUR MOBILE -->
         <header class="bg-kn-navy text-white shadow-sm sticky top-0 z-30 no-print">
-            <div class="max-w-6xl mx-auto px-2 sm:px-4 py-1 sm:py-2 flex items-center justify-between gap-1.5">
-                <div class="flex items-center gap-1.5 min-w-0">
-                    <!-- Badge logo officiel A.M.Y SERVICES dans la barre supérieure -->
-                    <div id="header-amy-logo" class="bg-white rounded-lg px-1.5 py-0.5 shadow-sm shrink-0 flex items-center gap-1.5">
-                        <img src="logo_entreprise.jpg" alt="A.M.Y SERVICES"
-                            class="h-5 sm:h-6 w-auto object-contain"
-                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
-                        <div class="hidden items-center gap-1.5">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Symbole A.M.Y SERVICES">
-                                <ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(-35 40 40)" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round"/>
-                                <ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(35 40 40)" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round"/>
-                                <ellipse cx="40" cy="40" rx="11" ry="28" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round"/>
-                                <circle cx="40" cy="40" r="6.5" fill="#0F172A"/>
-                                <circle cx="58" cy="21" r="4.2" fill="#0F172A"/>
-                                <circle cx="23" cy="57" r="4.2" fill="#0F172A"/>
-                            </svg>
-                            <span class="text-slate-900 font-black text-[10px] sm:text-xs tracking-wider">A.M.Y SERVICES</span>
-                        </div>
+            <div class="max-w-6xl mx-auto px-2.5 sm:px-4 py-1 sm:py-2 flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                    <div class="bg-white rounded-md px-1.5 py-0.5 shadow-sm shrink-0 flex items-center justify-center">
+                        <div class="amy-logo-lockup amy-logo-compact" data-theme="light"></div>
                     </div>
                     <div class="min-w-0 leading-tight">
                         <div class="flex items-center gap-1.5">
-                            <h1 class="text-[11px] sm:text-base font-extrabold tracking-tight truncate">Palettes K+N</h1>
-                            <span class="hidden sm:inline-block shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
+                            <h1 class="text-xs sm:text-base font-extrabold tracking-tight truncate">Palettes Europe K+N</h1>
+                            <span id="sync-status-badge" class="hidden sm:inline-block shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
                                 Mode Local
                             </span>
                         </div>
                         <p class="hidden sm:block text-xs text-slate-300 truncate">
-                            <strong class="text-white">A.M.Y SERVICES</strong> • Tournées <strong class="text-sky-200">1001</strong> &amp; <strong class="text-sky-200">1010</strong>
+                            <strong class="text-white">A.M.Y SERVICES</strong> • <strong class="text-sky-200">1001</strong> &amp; <strong class="text-sky-200">1010</strong>
                         </p>
                     </div>
                 </div>
@@ -139,7 +140,7 @@
                 <div class="flex items-center gap-1.5 shrink-0">
                     <span id="user-display" class="hidden md:inline-block text-xs text-sky-200 bg-white/10 px-3 py-1 rounded-xl font-medium"></span>
                     <button type="button" id="btn-logout" title="Se déconnecter"
-                        class="p-1.5 sm:px-3 sm:py-1.5 rounded-lg bg-white/10 hover:bg-rose-600 text-white text-[10px] sm:text-xs font-bold transition flex items-center gap-1 border border-white/15">
+                        class="px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-white/10 hover:bg-rose-600 text-white text-[10px] sm:text-xs font-bold transition flex items-center gap-1 border border-white/15">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
@@ -149,782 +150,1319 @@
             </div>
         </header>
 
-        <!-- BANDEAU MESSAGE INLINE (REMPLACE ALERT/CONFIRM) -->
-        <div id="status-banner" class="hidden max-w-6xl w-full mx-auto px-2 sm:px-4 pt-2 no-print">
-            <div id="status-banner-inner" class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border">
-                <span id="status-banner-text"></span>
-                <div id="status-banner-actions" class="flex items-center gap-2 shrink-0"></div>
-            </div>
-        </div>
-
         <!-- CONTENU PRINCIPAL -->
-        <main class="max-w-6xl w-full mx-auto px-2 sm:px-4 py-2.5 sm:py-6 space-y-3 sm:space-y-5 flex-1">
+        <main class="max-w-6xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-6 space-y-5 flex-1">
 
-            <!-- INDICATEURS SYNTHÈSE -->
-            <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 print-shadow-none">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Reçues (Chargées)</p>
-                    <p id="kpi-recues" class="text-2xl sm:text-3xl font-black text-kn-blue mt-1">0</p>
+            <!-- 1. TABLEAUX DE BORD DES SOLDES -->
+            <section aria-label="Soldes Palettes Europe">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-kn-light"></span>
+                        <h2 class="text-sm font-extrabold text-kn-navy uppercase tracking-wide">Soldes Palettes Europe</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label for="dashboard-tour-filter" class="text-xs font-semibold text-slate-500">Tournée :</label>
+                        <select id="dashboard-tour-filter"
+                            class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-kn-navy focus:outline-none focus:ring-2 focus:ring-kn-light">
+                            <option value="ALL">Toutes (1001 &amp; 1010)</option>
+                            <option value="1001">1001 — Saint-Priest (GX-178-MH)</option>
+                            <option value="1010">1010 — Chaponnay (GX-105-MH)</option>
+                        </select>
+                        <label for="dashboard-ref-date" class="text-xs font-semibold text-slate-500 ml-1">Date réf. :</label>
+                        <input type="date" id="dashboard-ref-date"
+                            class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-kn-light">
+                    </div>
                 </div>
-                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 print-shadow-none">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Livrées (Déchargées)</p>
-                    <p id="kpi-livrees" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">0</p>
-                </div>
-                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 print-shadow-none">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Solde Net (Reçues - Livrées)</p>
-                    <p id="kpi-solde" class="text-2xl sm:text-3xl font-black text-kn-navy mt-1">0</p>
-                </div>
-                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 print-shadow-none">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tournées enregistrées</p>
-                    <p id="kpi-count" class="text-2xl sm:text-3xl font-black text-slate-700 mt-1">0</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Carte Jour -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-kn-blue">Solde Journalier</span>
+                                <span id="stat-day-label" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">--/--/----</span>
+                            </div>
+                            <div class="flex items-baseline justify-between mt-3">
+                                <span class="text-xs text-slate-500">Solde Net</span>
+                                <span id="stat-day-net" class="text-3xl font-extrabold text-slate-800">0</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <span class="text-slate-500 block text-[11px]">Prises (Matin)</span>
+                                <strong id="stat-day-taken" class="text-sm font-extrabold text-kn-navy">0</strong>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <span class="text-slate-500 block text-[11px]">Restituées (Soir)</span>
+                                <strong id="stat-day-returned" class="text-sm font-extrabold text-emerald-700">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Carte Semaine -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-kn-blue">Solde Hebdomadaire</span>
+                                <span id="stat-week-label" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">Lun - Dim</span>
+                            </div>
+                            <div class="flex items-baseline justify-between mt-3">
+                                <span class="text-xs text-slate-500">Solde Net Semaine</span>
+                                <span id="stat-week-net" class="text-3xl font-extrabold text-slate-800">0</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <span class="text-slate-500 block text-[11px]">Prises Semaine</span>
+                                <strong id="stat-week-taken" class="text-sm font-extrabold text-kn-navy">0</strong>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <span class="text-slate-500 block text-[11px]">Restituées Semaine</span>
+                                <strong id="stat-week-returned" class="text-sm font-extrabold text-emerald-700">0</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Carte Mois -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-kn-blue">Solde Mensuel</span>
+                                <span id="stat-month-label" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full capitalize">Mois</span>
+                            </div>
+                            <div class="flex items-baseline justify-between mt-3">
+                                <span class="text-xs text-slate-500">Solde Net Mois</span>
+                                <span id="stat-month-net" class="text-3xl font-extrabold text-slate-800">0</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <span class="text-slate-500 block text-[11px]">Prises Mois</span>
+                                <strong id="stat-month-taken" class="text-sm font-extrabold text-kn-navy">0</strong>
+                            </div>
+                            <div class="bg-slate-50 rounded-xl p-2">
+                                <span class="text-slate-500 block text-[11px]">Restituées Mois</span>
+                                <strong id="stat-month-returned" class="text-sm font-extrabold text-emerald-700">0</strong>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            <!-- FORMULAIRE SAISIE + SCAN CMR + SIGNATURES -->
-            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4 no-print">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                    <h2 class="text-base sm:text-lg font-extrabold text-kn-navy">Nouvelle saisie de palettes</h2>
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="btn-export-csv"
-                            class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs border border-emerald-200 transition">
-                            Export CSV
-                        </button>
-                        <button type="button" id="btn-print"
-                            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition">
-                            Imprimer / PDF
-                        </button>
-                        <button type="button" id="btn-clear-all"
-                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition">
-                            Vider
-                        </button>
+            <!-- 2. FORMULAIRE DE SAISIE TOURNÉE & SCAN LETTRE DE VOITURE -->
+            <section class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden no-print">
+                <div class="bg-kn-navy px-5 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <h2 class="text-base font-extrabold">Enregistrer une tournée &amp; retour palettes</h2>
                     </div>
+                    <button type="button" id="btn-load-lv1010"
+                        class="text-xs font-bold bg-sky-500 hover:bg-sky-400 text-kn-navy px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                        <span>Charger exemple LV Tournée 1010 (Chaponnay)</span>
+                    </button>
                 </div>
 
-                <form id="entry-form" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <form id="palette-form" class="p-5 sm:p-6 space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
-                            <label for="entry-date" class="block text-xs font-bold text-slate-700 mb-1">Date</label>
-                            <input type="date" id="entry-date" required
-                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
-                        </div>
-                        <div>
-                            <label for="entry-tour" class="block text-xs font-bold text-slate-700 mb-1">Tournée</label>
-                            <select id="entry-tour"
-                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-kn-blue">
-                                <option value="1001">Tournée 1001</option>
-                                <option value="1010">Tournée 1010</option>
+                            <label for="entry-tour-select" class="block text-xs font-bold text-slate-700 mb-1.5">Tournée active *</label>
+                            <select id="entry-tour-select" required
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm font-extrabold text-kn-navy bg-kn-pale/40 focus:outline-none focus:ring-2 focus:ring-kn-light">
+                                <option value="1001">1001 — Saint-Priest (GX-178-MH)</option>
+                                <option value="1010">1010 — Chaponnay (GX-105-MH)</option>
                             </select>
                         </div>
+
                         <div>
-                            <label for="entry-client" class="block text-xs font-bold text-slate-700 mb-1">Client / Quai / N° CMR</label>
-                            <input type="text" id="entry-client" required placeholder="Ex. Kuehne+Nagel Quai 4"
-                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                            <label for="entry-sector" class="block text-xs font-bold text-slate-700 mb-1.5">Secteur / Dépôt K+N</label>
+                            <input type="text" id="entry-sector" readonly value="Saint-Priest"
+                                class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm font-bold text-slate-700 bg-slate-100">
                         </div>
+
                         <div>
-                            <label for="entry-recues" class="block text-xs font-bold text-slate-700 mb-1">Palettes Reçues (+)</label>
-                            <input type="number" id="entry-recues" min="0" value="0" required
-                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                            <label for="entry-vehicle" class="block text-xs font-bold text-slate-700 mb-1.5">Véhicule assigné</label>
+                            <input type="text" id="entry-vehicle" readonly value="GX-178-MH"
+                                class="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm font-mono font-extrabold text-kn-navy bg-slate-100">
                         </div>
+
                         <div>
-                            <label for="entry-livrees" class="block text-xs font-bold text-slate-700 mb-1">Palettes Livrées (-)</label>
-                            <input type="number" id="entry-livrees" min="0" value="0" required
-                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                            <label for="entry-date" class="block text-xs font-bold text-slate-700 mb-1.5">Date de tournée *</label>
+                            <input type="date" id="entry-date" required
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm font-bold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-kn-light">
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label for="entry-cmr" class="block text-xs font-bold text-slate-700 mb-1">N° Lettre de voiture / CMR</label>
-                            <input type="text" id="entry-cmr" placeholder="Ex. CMR-849201"
-                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                            <label for="entry-driver" class="block text-xs font-bold text-slate-700 mb-1.5">Chauffeur AMY SERVICES *</label>
+                            <input type="text" id="entry-driver" required placeholder="Nom & Prénom du conducteur"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-kn-light">
                         </div>
-                        <div class="lg:col-span-2">
-                            <label for="entry-note" class="block text-xs font-bold text-slate-700 mb-1">Observation / Réserve</label>
-                            <input type="text" id="entry-note" placeholder="Optionnel (ex. palettes abîmées, échange bon...)"
-                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                        <div>
+                            <label for="entry-manager" class="block text-xs font-bold text-slate-700 mb-1.5">Responsable Retour Quai K+N *</label>
+                            <input type="text" id="entry-manager" required placeholder="Nom agent de quai K+N"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm font-medium bg-slate-50 focus:outline-none focus:ring-2 focus:ring-kn-light">
+                        </div>
+                        <div>
+                            <label for="entry-waybill-num" class="block text-xs font-bold text-slate-700 mb-1.5">N° Lettre de Voiture / Bordereau</label>
+                            <input type="text" id="entry-waybill-num" placeholder="Ex : LV-1001-2026..."
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm font-mono font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-kn-light">
                         </div>
                     </div>
 
-                    <!-- SCAN LETTRE DE VOITURE / CMR -->
-                    <div class="p-3.5 rounded-2xl bg-kn-light/60 border border-kn-blue/15 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="bg-slate-50 rounded-2xl p-4 border-2 border-dashed border-slate-300">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <p class="text-xs font-extrabold text-kn-navy">Scan Lettre de voiture / CMR</p>
-                                <p class="text-[11px] text-slate-600">Prenez une photo ou choisissez une image de la lettre de voiture pour l'associer à la tournée.</p>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <label for="cmr-camera-input"
-                                    class="cursor-pointer px-3 py-1.5 rounded-xl bg-kn-blue hover:bg-kn-navy text-white font-bold text-xs shadow-sm transition inline-flex items-center gap-1.5">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <h3 class="text-sm font-extrabold text-kn-navy flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-kn-light" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
                                     </svg>
-                                    <span>Scanner (Caméra)</span>
-                                </label>
-                                <input type="file" id="cmr-camera-input" accept="image/*" capture="environment" class="hidden">
-
-                                <label for="cmr-file-input"
-                                    class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-kn-navy font-bold text-xs border border-slate-300 transition inline-flex items-center gap-1.5">
+                                    <span>Lettre de Voiture scannée (Photo ou PDF)</span>
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Prenez en photo la lettre de voiture K+N ou importez le fichier PDF du jour.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-kn-blue hover:bg-kn-navy text-white text-xs font-bold shadow transition inline-flex items-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                     </svg>
-                                    <span>Importer image</span>
+                                    <span>Scanner / Importer LV</span>
+                                    <input type="file" id="waybill-file-input" accept="image/*,application/pdf" capture="environment" class="hidden">
                                 </label>
-                                <input type="file" id="cmr-file-input" accept="image/*" class="hidden">
-
-                                <button type="button" id="btn-clear-cmr" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200">
-                                    Retirer scan
+                                <button type="button" id="btn-clear-waybill" class="hidden px-3 py-2.5 rounded-xl bg-rose-100 text-rose-700 hover:bg-rose-200 text-xs font-bold">
+                                    Retirer
                                 </button>
                             </div>
                         </div>
 
-                        <div id="cmr-preview-box" class="hidden flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-200">
-                            <img id="cmr-preview-img" src="" alt="Aperçu lettre de voiture CMR" class="w-16 h-16 object-cover rounded-lg border border-slate-200 shrink-0 cursor-pointer">
-                            <div class="min-w-0 flex-1">
-                                <p id="cmr-preview-name" class="text-xs font-bold text-slate-800 truncate">Lettre de voiture scannée</p>
-                                <p id="cmr-scan-status" class="text-[11px] text-slate-500 mt-0.5">Prête à être enregistrée avec la ligne.</p>
+                        <div id="waybill-preview-box" class="hidden mt-4 pt-4 border-t border-slate-200 flex flex-col md:flex-row gap-4 items-start">
+                            <div id="waybill-preview-media" class="w-full md:w-56 shrink-0 rounded-xl overflow-hidden border border-slate-300 bg-white flex items-center justify-center p-2"></div>
+                            <div id="waybill-meta-details" class="flex-1 text-xs space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-kn-pale/50 border border-kn-light/30 rounded-2xl p-4">
+                            <label for="entry-taken" class="text-xs font-extrabold uppercase tracking-wide text-kn-navy block mb-1">Palettes Europe prises le matin</label>
+                            <span class="text-[11px] text-slate-500 block mb-3">Chargées au départ quai Kuehne + Nagel</span>
+                            <div class="flex items-center justify-between gap-3">
+                                <button type="button" data-target="entry-taken" data-delta="-1"
+                                    class="counter-btn w-14 h-14 rounded-2xl bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 text-2xl font-extrabold text-kn-navy shadow-sm flex items-center justify-center">
+                                    −
+                                </button>
+                                <input type="number" id="entry-taken" min="0" value="0" required
+                                    class="w-24 text-center text-3xl font-extrabold text-kn-navy bg-white border border-slate-300 rounded-2xl py-2.5 focus:outline-none focus:ring-2 focus:ring-kn-light">
+                                <button type="button" data-target="entry-taken" data-delta="1"
+                                    class="counter-btn w-14 h-14 rounded-2xl bg-kn-navy hover:bg-kn-blue active:scale-95 text-2xl font-extrabold text-white shadow-sm flex items-center justify-center">
+                                    +
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
+                            <label for="entry-returned" class="text-xs font-extrabold uppercase tracking-wide text-emerald-900 block mb-1">Palettes Europe restituées le soir</label>
+                            <span class="text-[11px] text-emerald-700 block mb-3">Ramenées au quai K+N au retour de tournée</span>
+                            <div class="flex items-center justify-between gap-3">
+                                <button type="button" data-target="entry-returned" data-delta="-1"
+                                    class="counter-btn w-14 h-14 rounded-2xl bg-white border border-emerald-300 hover:bg-emerald-50 active:scale-95 text-2xl font-extrabold text-emerald-900 shadow-sm flex items-center justify-center">
+                                    −
+                                </button>
+                                <input type="number" id="entry-returned" min="0" value="0" required
+                                    class="w-24 text-center text-3xl font-extrabold text-emerald-900 bg-white border border-emerald-300 rounded-2xl py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <button type="button" data-target="entry-returned" data-delta="1"
+                                    class="counter-btn w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-2xl font-extrabold text-white shadow-sm flex items-center justify-center">
+                                    +
+                                </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- DOUBLE SIGNATURE -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-xs font-bold text-slate-700">Signature Chauffeur (A.M.Y SERVICES)</span>
-                                <button type="button" data-clear="sig-driver" class="text-[11px] font-semibold text-kn-blue hover:underline">Effacer</button>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                        <div id="live-diff-banner" class="rounded-2xl p-4 border bg-slate-50 border-slate-200 flex items-center justify-between">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase text-slate-500 block">Solde de la tournée</span>
+                                <span id="live-diff-status" class="text-xs font-bold text-slate-700">Équilibre (0 écart)</span>
                             </div>
-                            <canvas id="sig-driver" width="420" height="110" class="sig-pad w-full h-28"></canvas>
+                            <span id="live-diff-value" class="text-2xl font-extrabold text-slate-800">0</span>
                         </div>
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-xs font-bold text-slate-700">Signature Client / Réceptionnaire</span>
-                                <button type="button" data-clear="sig-client" class="text-[11px] font-semibold text-kn-blue hover:underline">Effacer</button>
-                            </div>
-                            <canvas id="sig-client" width="420" height="110" class="sig-pad w-full h-28"></canvas>
+                        <div class="md:col-span-2">
+                            <label for="entry-notes" class="block text-xs font-bold text-slate-700 mb-1.5">Observations / Justification d'écart</label>
+                            <input type="text" id="entry-notes" placeholder="Ex : Bon de palette signé client Leclerc, 1 palette en attente..."
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-kn-light">
                         </div>
                     </div>
 
-                    <div class="flex justify-end">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-extrabold text-kn-navy">1. Signature Chauffeur (AMY SERVICES) *</span>
+                                <button type="button" id="clear-sig-driver" class="text-xs font-bold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg hover:bg-rose-50">
+                                    Effacer
+                                </button>
+                            </div>
+                            <div class="bg-white rounded-xl border border-slate-300 overflow-hidden h-36 relative">
+                                <canvas id="sig-driver" class="sig-pad w-full h-full block"></canvas>
+                                <span id="placeholder-sig-driver" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+                                    Signer ici au doigt ou à la souris
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-extrabold text-kn-navy">2. Signature Responsable Quai (K+N) *</span>
+                                <button type="button" id="clear-sig-manager" class="text-xs font-bold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg hover:bg-rose-50">
+                                    Effacer
+                                </button>
+                            </div>
+                            <div class="bg-white rounded-xl border border-slate-300 overflow-hidden h-36 relative">
+                                <canvas id="sig-manager" class="sig-pad w-full h-full block"></canvas>
+                                <span id="placeholder-sig-manager" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+                                    Signer ici au doigt ou à la souris
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
                         <button type="submit"
-                            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-kn-blue hover:bg-kn-navy text-white font-bold text-sm shadow transition">
-                            Enregistrer la ligne
+                            class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-kn-navy hover:bg-kn-blue text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Valider et horodater la fiche tournée</span>
                         </button>
                     </div>
                 </form>
             </section>
 
-            <!-- FILTRES ET HISTORIQUE -->
-            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4 print-shadow-none">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="text-base sm:text-lg font-extrabold text-kn-navy">Historique des mouvements</h2>
-                    <div class="flex flex-wrap items-center gap-2 no-print">
-                        <select id="filter-tour"
-                            class="px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">
-                            <option value="ALL">Toutes tournées</option>
-                            <option value="1001">Tournée 1001</option>
-                            <option value="1010">Tournée 1010</option>
-                        </select>
-                        <input type="text" id="filter-search" placeholder="Filtrer client / CMR / date..."
-                            class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 text-slate-700">
+            <!-- 3. HISTORIQUE & EXPORTS -->
+            <section class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+                    <div>
+                        <h2 class="text-base font-extrabold text-kn-navy">Historique des tournées &amp; justificatifs signés</h2>
+                        <p class="text-xs text-slate-500">Consultez les preuves (LV scannée + double signature) ou exportez vos relevés.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-export-csv"
+                            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            <span>Exporter CSV (Excel)</span>
+                        </button>
+                        <button type="button" id="btn-print-pdf"
+                            class="px-4 py-2.5 rounded-xl bg-kn-blue hover:bg-kn-navy text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                            </svg>
+                            <span>Imprimer / Export PDF</span>
+                        </button>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                <th class="py-2.5 px-2">Date</th>
-                                <th class="py-2.5 px-2">Tournée</th>
-                                <th class="py-2.5 px-2">Client / CMR</th>
-                                <th class="py-2.5 px-2 text-right">Reçues</th>
-                                <th class="py-2.5 px-2 text-right">Livrées</th>
-                                <th class="py-2.5 px-2 text-right">Solde</th>
-                                <th class="py-2.5 px-2">CMR &amp; Signatures</th>
-                                <th class="py-2.5 px-2 text-right no-print">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="history-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
-                    </table>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 no-print">
+                    <div>
+                        <label for="history-tour-filter" class="block text-[11px] font-bold text-slate-500 mb-1">Filtrer par tournée</label>
+                        <select id="history-tour-filter"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-kn-navy">
+                            <option value="ALL">Toutes les tournées (1001 &amp; 1010)</option>
+                            <option value="1001">1001 — Saint-Priest (GX-178-MH)</option>
+                            <option value="1010">1010 — Chaponnay (GX-105-MH)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="history-period-filter" class="block text-[11px] font-bold text-slate-500 mb-1">Période (selon date réf.)</label>
+                        <select id="history-period-filter"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700">
+                            <option value="ALL">Tout l'historique</option>
+                            <option value="DAY">Jour sélectionné</option>
+                            <option value="WEEK">Semaine sélectionnée</option>
+                            <option value="MONTH">Mois sélectionné</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="history-search" class="block text-[11px] font-bold text-slate-500 mb-1">Recherche libre</label>
+                        <input type="text" id="history-search" placeholder="Chauffeur, N° LV, observation..."
+                            class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                    </div>
                 </div>
+
+                <div id="history-list" class="space-y-3"></div>
             </section>
         </main>
+
+        <!-- PIED DE PAGE -->
+        <footer class="max-w-6xl w-full mx-auto px-4 py-5 text-center text-xs text-slate-500 no-print flex flex-col items-center gap-2">
+            <div class="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 inline-flex items-center justify-center shadow-sm">
+                <div class="amy-logo-lockup amy-logo-compact" data-theme="light"></div>
+            </div>
+            <p>A.M.Y SERVICES — Gestion Palettes Europe Kuehne + Nagel • Tournées 1001 (Saint-Priest / GX-178-MH) &amp; 1010 (Chaponnay / GX-105-MH)</p>
+        </footer>
     </div>
 
-    <!-- MODALE APERÇU LETTRE DE VOITURE / CMR -->
-    <div id="cmr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                <h3 id="cmr-modal-title" class="text-sm font-extrabold text-kn-navy">Lettre de voiture / CMR</h3>
-                <button type="button" id="btn-close-cmr-modal" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
-                    Fermer
+    <!-- MODALE DE VISUALISATION D'UNE FICHE COMPLÈTE -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-kn-light">Justificatif Palettes Europe K+N</span>
+                    <h3 id="modal-title" class="text-lg font-extrabold text-kn-navy mt-0.5">Détail Tournée</h3>
+                    <p id="modal-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+                </div>
+                <button type="button" id="btn-close-modal" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">
+                    ✕
                 </button>
             </div>
-            <div class="max-h-[65vh] overflow-auto flex items-center justify-center bg-slate-50 rounded-xl p-2 border border-slate-200">
-                <img id="cmr-modal-img" src="" alt="Lettre de voiture CMR" class="max-w-full h-auto rounded-lg">
-            </div>
+            <div id="modal-body" class="space-y-4 text-sm"></div>
         </div>
     </div>
 
-    <script>
-        (function () {
-            const STORAGE_KEY = 'amy_palettes_kn_v1';
-            const SESSION_KEY = 'amy_palettes_kn_session_v1';
-            const memoryStore = {};
-            let currentCmrScan = null; // { name, dataUrl }
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-            // Stockage sécurisé avec repli mémoire si localStorage est bloqué
-            function readStore(key) {
-                try {
-                    if (window.localStorage) return window.localStorage.getItem(key);
-                } catch (err) {
-                    // Repli mémoire
-                }
-                return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        const FIREBASE_CONFIG = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        const TOURS = {
+            "1001": {
+                code: "1001",
+                sector: "Saint-Priest",
+                vehicle: "GX-178-MH",
+                fullLabel: "1001 — Saint-Priest"
+            },
+            "1010": {
+                code: "1010",
+                sector: "Chaponnay",
+                vehicle: "GX-105-MH",
+                fullLabel: "1010 — Chaponnay"
             }
+        };
 
-            function writeStore(key, val) {
-                try {
-                    if (window.localStorage) window.localStorage.setItem(key, val);
-                } catch (err) {
-                    // Repli mémoire
+        function renderAmyServicesLogos() {
+            const officialLogoMarkup = `
+                <div class="inline-flex flex-col items-center select-none leading-none text-black bg-white">
+                    <img src="logo_entreprise.jpg" alt="Logo officiel A.M.Y SERVICES" class="h-16 w-auto object-contain hidden" onload="if (this.nextElementSibling) { this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden'); }" onerror="this.remove();">
+                    <div class="flex flex-col items-center">
+                        <svg viewBox="0 0 120 105" class="w-14 h-12 text-black" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <ellipse cx="60" cy="52" rx="44" ry="16" transform="rotate(-35 60 52)" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
+                            <ellipse cx="60" cy="52" rx="44" ry="16" transform="rotate(35 60 52)" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
+                            <ellipse cx="60" cy="52" rx="16" ry="44" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/>
+                            <circle cx="60" cy="52" r="8.5" fill="currentColor"/>
+                            <circle cx="88" cy="24" r="5.5" fill="currentColor"/>
+                            <circle cx="33" cy="79" r="5.5" fill="currentColor"/>
+                        </svg>
+                        <div class="mt-1.5 text-sm sm:text-base font-black tracking-[0.22em] text-black uppercase">
+                            A.M.Y SERVICES
+                        </div>
+                        <div class="mt-1 text-[8px] sm:text-[9px] font-semibold tracking-[0.18em] text-neutral-800 uppercase text-center">
+                            LA QUALITÉ &amp; UN SERVICE EXEMPLAIRE
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.querySelectorAll(".amy-logo-lockup").forEach((el) => {
+                el.innerHTML = officialLogoMarkup;
+                if (el.classList.contains("amy-logo-compact")) {
+                    const svg = el.querySelector("svg");
+                    const img = el.querySelector("img");
+                    const brand = el.querySelector(".font-black");
+                    const tagline = el.querySelector(".text-neutral-800");
+                    if (svg) svg.setAttribute("class", "w-7 h-6 text-black");
+                    if (img) img.setAttribute("class", "h-6 w-auto object-contain hidden");
+                    if (brand) brand.className = "mt-0.5 text-[9px] font-black tracking-[0.14em] text-black uppercase";
+                    if (tagline) tagline.className = "hidden";
                 }
-                memoryStore[key] = val;
+            });
+        }
+
+        const LV_1010_CHAPONNAY = {
+            tourCode: "1010",
+            sector: "Chaponnay",
+            vehicle: "GX-105-MH",
+            waybillNum: "LV-1010-CHAPONNAY-P2/6",
+            taken: 1,
+            meta: {
+                expeditions: 19,
+                totalUM: 29,
+                weightKg: "5 068,00 kg",
+                deliveries: [
+                    { pos: 4, ref: "26-10-0672602", client: "BIBUS FRANCE (69970 CHAPONNAY)", info: "1 UM • 88 kg • Divers" },
+                    { pos: 5, ref: "26-10-0524280", client: "LECLERC (69970 CHAPONNAY)", info: "2 UM • 132 kg • 1 PALETTE + 1 LONGUEUR (Hayon)" },
+                    { pos: 6, ref: "26-10-0622934", client: "CORA (69970 CHAPONNAY)", info: "2 UM • 20 kg • Pièces auto" },
+                    { pos: 7, ref: "26-10-0711221", client: "OMS-M (69970 CHAPONNAY)", info: "1 UM • 230 kg • 1 PH 60x80 de 1 fût" }
+                ]
             }
+        };
 
-            function removeStore(key) {
-                try {
-                    if (window.localStorage) window.localStorage.removeItem(key);
-                } catch (err) {
-                    // Repli mémoire
-                }
-                delete memoryStore[key];
-            }
+        const STORAGE_KEY = "amy_kn_palettes_entries_v2";
+        const LOCAL_AUTH_KEY = "amy_kn_local_session_v2";
 
-            // Affichage non bloquant de notifications et confirmations dans la page
-            function showBanner(message, type, confirmCallback) {
-                const banner = document.getElementById('status-banner');
-                const inner = document.getElementById('status-banner-inner');
-                const textEl = document.getElementById('status-banner-text');
-                const actionsEl = document.getElementById('status-banner-actions');
-                if (!banner || !inner || !textEl || !actionsEl) return;
+        let entries = [];
+        const firebaseEnabled = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+        let auth = null;
+        let db = null;
+        let unsubscribeSnapshot = null;
 
-                const palette = {
-                    info: 'bg-sky-50 text-sky-900 border-sky-200',
-                    success: 'bg-emerald-50 text-emerald-900 border-emerald-200',
-                    warn: 'bg-amber-50 text-amber-900 border-amber-200'
-                };
+        let currentWaybillAttachment = null;
+        let currentLvMeta = null;
 
-                inner.className = `flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border ${palette[type] || palette.info}`;
-                textEl.textContent = message;
-                actionsEl.innerHTML = '';
+        function getTodayISO() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, "0");
+            const d = String(now.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
 
-                if (typeof confirmCallback === 'function') {
-                    const yesBtn = document.createElement('button');
-                    yesBtn.type = 'button';
-                    yesBtn.className = 'px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700';
-                    yesBtn.textContent = 'Confirmer';
-                    yesBtn.addEventListener('click', () => {
-                        banner.classList.add('hidden');
-                        confirmCallback();
-                    });
+        function parseISODate(iso) {
+            const [y, m, d] = iso.split("-").map(Number);
+            return new Date(y, m - 1, d);
+        }
 
-                    const noBtn = document.createElement('button');
-                    noBtn.type = 'button';
-                    noBtn.className = 'px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-300 text-[11px] font-bold hover:bg-slate-100';
-                    noBtn.textContent = 'Annuler';
-                    noBtn.addEventListener('click', () => banner.classList.add('hidden'));
+        function formatDateFR(iso) {
+            if (!iso || !iso.includes("-")) return iso || "";
+            const [y, m, d] = iso.split("-");
+            return `${d}/${m}/${y}`;
+        }
 
-                    actionsEl.appendChild(yesBtn);
-                    actionsEl.appendChild(noBtn);
-                } else {
-                    const closeBtn = document.createElement('button');
-                    closeBtn.type = 'button';
-                    closeBtn.className = 'px-2 py-0.5 rounded-lg bg-white/80 text-slate-700 text-[11px] font-bold';
-                    closeBtn.textContent = 'OK';
-                    closeBtn.addEventListener('click', () => banner.classList.add('hidden'));
-                    actionsEl.appendChild(closeBtn);
-                }
+        function getWeekBounds(isoDate) {
+            const d = parseISODate(isoDate);
+            const day = d.getDay();
+            const diffToMonday = day === 0 ? -6 : 1 - day;
+            const monday = new Date(d);
+            monday.setDate(d.getDate() + diffToMonday);
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
 
-                banner.classList.remove('hidden');
-            }
+            const toISO = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+            return { start: toISO(monday), end: toISO(sunday) };
+        }
 
-            // Chargement des tournées en excluant les anciens exemples du 05/12 (14 / 15 palettes)
-            function loadEntries() {
-                const raw = readStore(STORAGE_KEY);
-                if (!raw) return [];
-                try {
-                    const arr = JSON.parse(raw);
-                    if (!Array.isArray(arr)) return [];
-                    const filtered = arr.filter(item => {
-                        if (!item) return false;
-                        const isLegacyExample =
-                            item.date === '2026-12-05' &&
-                            (Number(item.recues) === 14 || Number(item.livrees) === 15);
-                        return !isLegacyExample;
-                    });
-                    if (filtered.length !== arr.length) {
-                        writeStore(STORAGE_KEY, JSON.stringify(filtered));
-                    }
-                    return filtered;
-                } catch (err) {
-                    return [];
-                }
-            }
+        function escapeHTML(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
 
-            function saveEntries(entries) {
-                try {
-                    writeStore(STORAGE_KEY, JSON.stringify(entries));
-                } catch (err) {
-                    showBanner('Mémoire locale pleine : essayez de retirer un scan volumineux.', 'warn');
-                }
-            }
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const colors = {
+                success: "bg-emerald-700 text-white border-emerald-500",
+                error: "bg-rose-700 text-white border-rose-500",
+                info: "bg-kn-navy text-white border-kn-light"
+            };
+            const el = document.createElement("div");
+            el.className = `pointer-events-auto rounded-2xl px-4 py-3 text-xs font-bold shadow-xl border ${colors[type] || colors.info} transition-all`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
 
-            function escapeHtml(str) {
-                return String(str)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;');
-            }
+        function createWaybillSVG(waybillNum, dateStr, tourLabel, vehicle, takenCount) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240" viewBox="0 0 420 240">
+                <rect width="420" height="240" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                <rect x="0" y="0" width="420" height="44" rx="12" fill="#00264C"/>
+                <text x="16" y="27" fill="#ffffff" font-family="sans-serif" font-size="14" font-weight="bold">KUEHNE+NAGEL • LETTRE DE VOITURE</text>
+                <text x="16" y="72" fill="#0f172a" font-family="sans-serif" font-size="13" font-weight="bold">Tournée : ${tourLabel}</text>
+                <text x="16" y="94" fill="#334155" font-family="monospace" font-size="12" font-weight="bold">Véhicule : ${vehicle} | Date : ${dateStr}</text>
+                <text x="16" y="116" fill="#334155" font-family="monospace" font-size="12">Réf. LV : ${waybillNum}</text>
+                <rect x="16" y="135" width="388" height="44" rx="8" fill="#e6f1fa" stroke="#0073CF"/>
+                <text x="28" y="162" fill="#00264C" font-family="sans-serif" font-size="13" font-weight="bold">Palettes Europe prises en charge : ${takenCount}</text>
+                <text x="16" y="212" fill="#64748b" font-family="sans-serif" font-size="11">Sous-traitant : AMY SERVICES — Document numérisé</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        }
 
-            // Compression légère de l'image CMR pour un stockage local fluide
-            function compressCmrImage(file, maxWidth, quality) {
-                return new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                        const img = new Image();
-                        img.onload = () => {
-                            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
-                            const canvas = document.createElement('canvas');
-                            canvas.width = Math.max(1, Math.round(img.width * scale));
-                            canvas.height = Math.max(1, Math.round(img.height * scale));
-                            const ctx = canvas.getContext('2d');
-                            if (!ctx) {
-                                resolve(String(reader.result || ''));
-                                return;
-                            }
-                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                            resolve(canvas.toDataURL('image/jpeg', quality));
-                        };
-                        img.onerror = reject;
-                        img.src = String(reader.result || '');
-                    };
-                    reader.onerror = reject;
-                    reader.readAsDataURL(file);
-                });
-            }
+        function createSignatureSVG(name) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="90" viewBox="0 0 260 90">
+                <rect width="260" height="90" fill="#ffffff"/>
+                <path d="M22 62 C 45 20, 65 75, 92 40 C 110 18, 125 68, 155 44 C 175 30, 195 58, 232 36" fill="none" stroke="#00264C" stroke-width="2.6" stroke-linecap="round"/>
+                <text x="14" y="80" fill="#64748b" font-family="sans-serif" font-size="10">Signé : ${name}</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        }
 
-            // Détection éventuelle d'un code-barres / QR sur la lettre de voiture si BarcodeDetector est supporté
-            async function detectBarcodeFromImage(dataUrl) {
-                if (typeof window.BarcodeDetector !== 'function') return '';
-                try {
-                    const detector = new window.BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'qr_code', 'data_matrix'] });
-                    const img = new Image();
-                    await new Promise((res, rej) => {
-                        img.onload = res;
-                        img.onerror = rej;
-                        img.src = dataUrl;
-                    });
-                    const codes = await detector.detect(img);
-                    if (Array.isArray(codes) && codes.length > 0 && codes[0].rawValue) {
-                        return String(codes[0].rawValue).trim();
-                    }
-                } catch (err) {
-                    // Détection optionnelle non bloquante
-                }
-                return '';
-            }
+        // Filtre les anciens exemples du 05/12 à 14 ou 15 palettes tout en conservant les données utiles
+        function sanitizeEntries(list) {
+            if (!Array.isArray(list)) return [];
+            return list.filter(item => {
+                if (!item) return false;
+                const isDec5 = typeof item.date === "string" && item.date.endsWith("-12-05");
+                const is14Or15 = Number(item.taken) === 14 || Number(item.returned) === 14 || Number(item.taken) === 15 || Number(item.returned) === 15;
+                return !(isDec5 && is14Or15);
+            });
+        }
 
-            function updateCmrPreview() {
-                const box = document.getElementById('cmr-preview-box');
-                const img = document.getElementById('cmr-preview-img');
-                const nameEl = document.getElementById('cmr-preview-name');
-                const clearBtn = document.getElementById('btn-clear-cmr');
-                if (!box || !img || !nameEl || !clearBtn) return;
+        function getInitialDemoEntries() {
+            const today = getTodayISO();
+            const dYesterday = new Date();
+            dYesterday.setDate(dYesterday.getDate() - 1);
+            const yesterday = `${dYesterday.getFullYear()}-${String(dYesterday.getMonth() + 1).padStart(2, "0")}-${String(dYesterday.getDate()).padStart(2, "0")}`;
 
-                if (currentCmrScan && currentCmrScan.dataUrl) {
-                    img.src = currentCmrScan.dataUrl;
-                    nameEl.textContent = currentCmrScan.name || 'Lettre de voiture CMR';
-                    box.classList.remove('hidden');
-                    clearBtn.classList.remove('hidden');
-                } else {
-                    img.src = '';
-                    nameEl.textContent = '';
-                    box.classList.add('hidden');
-                    clearBtn.classList.add('hidden');
-                }
-            }
-
-            async function handleCmrFileSelected(file) {
-                if (!file) return;
-                const statusEl = document.getElementById('cmr-scan-status');
-                try {
-                    const compressedDataUrl = await compressCmrImage(file, 1024, 0.72);
-                    currentCmrScan = {
-                        name: file.name || `CMR_${new Date().toISOString().slice(0, 10)}.jpg`,
-                        dataUrl: compressedDataUrl
-                    };
-                    updateCmrPreview();
-
-                    const detectedCode = await detectBarcodeFromImage(compressedDataUrl);
-                    const cmrInput = document.getElementById('entry-cmr');
-                    if (detectedCode && cmrInput && !cmrInput.value.trim()) {
-                        cmrInput.value = detectedCode;
-                        if (statusEl) statusEl.textContent = `Code détecté automatiquement : ${detectedCode}`;
-                        showBanner(`Référence CMR détectée : ${detectedCode}`, 'success');
-                    } else if (statusEl) {
-                        statusEl.textContent = 'Lettre de voiture prête à être enregistrée avec la ligne.';
-                        showBanner('Lettre de voiture scannée et jointe à la saisie.', 'success');
-                    }
-                } catch (err) {
-                    showBanner('Impossible de lire l’image de la lettre de voiture.', 'warn');
-                }
-            }
-
-            function openCmrModal(title, dataUrl) {
-                const modal = document.getElementById('cmr-modal');
-                const modalTitle = document.getElementById('cmr-modal-title');
-                const modalImg = document.getElementById('cmr-modal-img');
-                if (!modal || !modalTitle || !modalImg || !dataUrl) return;
-                modalTitle.textContent = title || 'Lettre de voiture / CMR';
-                modalImg.src = dataUrl;
-                modal.classList.remove('hidden');
-            }
-
-            function closeCmrModal() {
-                const modal = document.getElementById('cmr-modal');
-                const modalImg = document.getElementById('cmr-modal-img');
-                if (modal) modal.classList.add('hidden');
-                if (modalImg) modalImg.src = '';
-            }
-
-            function initSignaturePad(canvasId) {
-                const canvas = document.getElementById(canvasId);
-                if (!canvas) return null;
-                const ctx = canvas.getContext('2d');
-                if (!ctx) return null;
-
-                ctx.strokeStyle = '#00245D';
-                ctx.lineWidth = 2.4;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-
-                let drawing = false;
-                let hasDrawn = false;
-
-                function getPos(evt) {
-                    const rect = canvas.getBoundingClientRect();
-                    const touch = evt.touches && evt.touches[0];
-                    const clientX = touch ? touch.clientX : evt.clientX;
-                    const clientY = touch ? touch.clientY : evt.clientY;
-                    const scaleX = canvas.width / (rect.width || 1);
-                    const scaleY = canvas.height / (rect.height || 1);
-                    return {
-                        x: (clientX - rect.left) * scaleX,
-                        y: (clientY - rect.top) * scaleY
-                    };
-                }
-
-                function start(evt) {
-                    evt.preventDefault();
-                    drawing = true;
-                    const p = getPos(evt);
-                    ctx.beginPath();
-                    ctx.moveTo(p.x, p.y);
-                }
-
-                function move(evt) {
-                    if (!drawing) return;
-                    evt.preventDefault();
-                    const p = getPos(evt);
-                    ctx.lineTo(p.x, p.y);
-                    ctx.stroke();
-                    hasDrawn = true;
-                }
-
-                function end() {
-                    drawing = false;
-                }
-
-                canvas.addEventListener('mousedown', start);
-                canvas.addEventListener('mousemove', move);
-                window.addEventListener('mouseup', end);
-
-                canvas.addEventListener('touchstart', start, { passive: false });
-                canvas.addEventListener('touchmove', move, { passive: false });
-                canvas.addEventListener('touchend', end);
-
-                return {
-                    clear() {
-                        ctx.clearRect(0, 0, canvas.width, canvas.height);
-                        hasDrawn = false;
+            return [
+                {
+                    id: "init-1010",
+                    date: yesterday,
+                    tourCode: "1010",
+                    sector: "Chaponnay",
+                    vehicle: "GX-105-MH",
+                    driver: "leo vargas",
+                    manager: "Agent Quai K+N Chaponnay",
+                    waybillNum: "LV-1010-CHAPONNAY-P2/6",
+                    taken: 1,
+                    returned: 1,
+                    notes: "Tournée 1010 Chaponnay (GX-105-MH) — 19 exp., 29 UM, 5 068 kg (LECLERC 1 PALETTE + 1 LONGUEUR).",
+                    attachment: {
+                        type: "image",
+                        name: "LV-1010-Chaponnay.svg",
+                        dataUrl: createWaybillSVG("LV-1010-CHAPONNAY-P2/6", formatDateFR(yesterday), "1010 — Chaponnay", "GX-105-MH", 1)
                     },
-                    toDataURL() {
-                        if (!hasDrawn) return '';
-                        try {
-                            return canvas.toDataURL('image/png');
-                        } catch (err) {
-                            return '';
-                        }
-                    }
-                };
+                    meta: LV_1010_CHAPONNAY.meta,
+                    driverSig: createSignatureSVG("M. Touati"),
+                    managerSig: createSignatureSVG("Quai Chaponnay"),
+                    timestamp: `${formatDateFR(yesterday)} à 18:10`
+                }
+            ];
+        }
+
+        const pads = {};
+        function initSignaturePad(canvasId, placeholderId) {
+            const canvas = document.getElementById(canvasId);
+            const placeholder = document.getElementById(placeholderId);
+            const ctx = canvas.getContext("2d");
+            let drawing = false;
+            let hasSigned = false;
+
+            function resizeCanvas() {
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                const rect = canvas.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+                const saved = hasSigned ? canvas.toDataURL() : null;
+                canvas.width = rect.width * ratio;
+                canvas.height = rect.height * ratio;
+                ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+                ctx.lineWidth = 2.4;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.strokeStyle = "#00264C";
+                if (saved) {
+                    const img = new Image();
+                    img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+                    img.src = saved;
+                }
             }
 
-            const driverPad = initSignaturePad('sig-driver');
-            const clientPad = initSignaturePad('sig-client');
+            function getCoords(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - rect.left, y: clientY - rect.top };
+            }
 
-            function renderAll() {
-                const entries = loadEntries();
-                const tourFilter = document.getElementById('filter-tour').value;
-                const searchFilter = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+            function startDraw(e) {
+                e.preventDefault();
+                drawing = true;
+                hasSigned = true;
+                placeholder.classList.add("hidden");
+                const { x, y } = getCoords(e);
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+            }
 
-                let totalRecues = 0;
-                let totalLivrees = 0;
+            function moveDraw(e) {
+                if (!drawing) return;
+                e.preventDefault();
+                const { x, y } = getCoords(e);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            }
 
-                const visible = entries.filter(e => {
-                    const matchTour = tourFilter === 'ALL' || String(e.tour) === tourFilter;
-                    const hay = `${e.date || ''} ${e.tour || ''} ${e.client || ''} ${e.cmr || ''} ${e.note || ''}`.toLowerCase();
-                    const matchSearch = !searchFilter || hay.includes(searchFilter);
-                    return matchTour && matchSearch;
+            function endDraw() {
+                drawing = false;
+            }
+
+            canvas.addEventListener("mousedown", startDraw);
+            canvas.addEventListener("mousemove", moveDraw);
+            window.addEventListener("mouseup", endDraw);
+
+            canvas.addEventListener("touchstart", startDraw, { passive: false });
+            canvas.addEventListener("touchmove", moveDraw, { passive: false });
+            canvas.addEventListener("touchend", endDraw);
+
+            window.addEventListener("resize", resizeCanvas);
+
+            pads[canvasId] = {
+                canvas,
+                resize: resizeCanvas,
+                isSigned: () => hasSigned,
+                clear: () => {
+                    const rect = canvas.getBoundingClientRect();
+                    ctx.clearRect(0, 0, rect.width, rect.height);
+                    hasSigned = false;
+                    placeholder.classList.remove("hidden");
+                }
+            };
+        }
+
+        function syncTourFields() {
+            const code = document.getElementById("entry-tour-select").value;
+            const info = TOURS[code] || TOURS["1001"];
+            document.getElementById("entry-sector").value = info.sector;
+            document.getElementById("entry-vehicle").value = info.vehicle;
+        }
+
+        function updateLiveDiff() {
+            const taken = Math.max(0, parseInt(document.getElementById("entry-taken").value, 10) || 0);
+            const returned = Math.max(0, parseInt(document.getElementById("entry-returned").value, 10) || 0);
+            const diff = returned - taken;
+
+            const banner = document.getElementById("live-diff-banner");
+            const status = document.getElementById("live-diff-status");
+            const val = document.getElementById("live-diff-value");
+
+            val.textContent = diff > 0 ? `+${diff}` : `${diff}`;
+
+            if (diff < 0) {
+                banner.className = "rounded-2xl p-4 border bg-rose-50 border-rose-300 flex items-center justify-between";
+                status.className = "text-xs font-extrabold text-rose-700";
+                status.textContent = `Manquant : ${Math.abs(diff)} palette(s) non restituée(s)`;
+                val.className = "text-2xl font-extrabold text-rose-700";
+            } else if (diff > 0) {
+                banner.className = "rounded-2xl p-4 border bg-emerald-50 border-emerald-300 flex items-center justify-between";
+                status.className = "text-xs font-extrabold text-emerald-700";
+                status.textContent = `Excédent : +${diff} palette(s) récupérée(s)`;
+                val.className = "text-2xl font-extrabold text-emerald-700";
+            } else {
+                banner.className = "rounded-2xl p-4 border bg-slate-50 border-slate-200 flex items-center justify-between";
+                status.className = "text-xs font-bold text-slate-700";
+                status.textContent = "Équilibre parfait (0 écart)";
+                val.className = "text-2xl font-extrabold text-slate-800";
+            }
+        }
+
+        function renderWaybillPreview() {
+            const box = document.getElementById("waybill-preview-box");
+            const media = document.getElementById("waybill-preview-media");
+            const details = document.getElementById("waybill-meta-details");
+            const clearBtn = document.getElementById("btn-clear-waybill");
+
+            if (!currentWaybillAttachment && !currentLvMeta) {
+                box.classList.add("hidden");
+                clearBtn.classList.add("hidden");
+                return;
+            }
+
+            box.classList.remove("hidden");
+            clearBtn.classList.remove("hidden");
+
+            if (currentWaybillAttachment) {
+                if (currentWaybillAttachment.type === "pdf") {
+                    media.innerHTML = `<div class="py-6 px-3 text-center">
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-extrabold text-xs mb-1">DOCUMENT PDF</span>
+                        <p class="text-[11px] font-semibold text-slate-700 break-all">${escapeHTML(currentWaybillAttachment.name)}</p>
+                    </div>`;
+                } else {
+                    media.innerHTML = `<img src="${currentWaybillAttachment.dataUrl}" alt="Lettre de voiture" class="w-full h-32 object-contain rounded-lg">`;
+                }
+            } else {
+                media.innerHTML = `<div class="py-5 px-3 text-center text-xs font-bold text-kn-navy">Fiche LV Chaponnay</div>`;
+            }
+
+            if (currentLvMeta) {
+                const linesHTML = currentLvMeta.deliveries.map(d =>
+                    `<li class="text-[11px] text-slate-600"><strong class="text-slate-800">${escapeHTML(d.client)}</strong> — ${escapeHTML(d.info)}</li>`
+                ).join("");
+                details.innerHTML = `
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-kn-pale text-kn-navy font-bold">19 expéditions</span>
+                        <span class="px-2 py-0.5 rounded-md bg-kn-pale text-kn-navy font-bold">29 UM</span>
+                        <span class="px-2 py-0.5 rounded-md bg-kn-pale text-kn-navy font-bold">${escapeHTML(currentLvMeta.weightKg)}</span>
+                    </div>
+                    <ul class="list-disc pl-4 space-y-0.5 mt-1">${linesHTML}</ul>
+                `;
+            } else {
+                details.innerHTML = `<p class="text-xs text-slate-600">Pièce justificative prête à être archivée avec la fiche tournée.</p>`;
+            }
+        }
+
+        function updateDashboard() {
+            const refDate = document.getElementById("dashboard-ref-date").value || getTodayISO();
+            const tourFilter = document.getElementById("dashboard-tour-filter").value;
+            const week = getWeekBounds(refDate);
+            const monthPrefix = refDate.slice(0, 7);
+
+            document.getElementById("stat-day-label").textContent = formatDateFR(refDate);
+            document.getElementById("stat-week-label").textContent = `${formatDateFR(week.start).slice(0, 5)} → ${formatDateFR(week.end).slice(0, 5)}`;
+            document.getElementById("stat-month-label").textContent = parseISODate(refDate).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+
+            let dT = 0, dR = 0, wT = 0, wR = 0, mT = 0, mR = 0;
+
+            entries.forEach(item => {
+                if (tourFilter !== "ALL" && item.tourCode !== tourFilter) return;
+                const t = Number(item.taken) || 0;
+                const r = Number(item.returned) || 0;
+
+                if (item.date === refDate) { dT += t; dR += r; }
+                if (item.date >= week.start && item.date <= week.end) { wT += t; wR += r; }
+                if (item.date && item.date.startsWith(monthPrefix)) { mT += t; mR += r; }
+            });
+
+            applyStatCard("stat-day", dT, dR);
+            applyStatCard("stat-week", wT, wR);
+            applyStatCard("stat-month", mT, mR);
+        }
+
+        function applyStatCard(prefix, taken, returned) {
+            const net = returned - taken;
+            document.getElementById(`${prefix}-taken`).textContent = taken;
+            document.getElementById(`${prefix}-returned`).textContent = returned;
+            const netEl = document.getElementById(`${prefix}-net`);
+            netEl.textContent = net > 0 ? `+${net}` : `${net}`;
+            netEl.className = net < 0
+                ? "text-3xl font-extrabold text-rose-600"
+                : net > 0
+                    ? "text-3xl font-extrabold text-emerald-600"
+                    : "text-3xl font-extrabold text-kn-navy";
+        }
+
+        function getFilteredEntries() {
+            const refDate = document.getElementById("dashboard-ref-date").value || getTodayISO();
+            const tourFilter = document.getElementById("history-tour-filter").value;
+            const periodFilter = document.getElementById("history-period-filter").value;
+            const search = (document.getElementById("history-search").value || "").toLowerCase().trim();
+            const week = getWeekBounds(refDate);
+            const monthPrefix = refDate.slice(0, 7);
+
+            return entries.filter(item => {
+                if (tourFilter !== "ALL" && item.tourCode !== tourFilter) return false;
+                if (periodFilter === "DAY" && item.date !== refDate) return false;
+                if (periodFilter === "WEEK" && (item.date < week.start || item.date > week.end)) return false;
+                if (periodFilter === "MONTH" && (!item.date || !item.date.startsWith(monthPrefix))) return false;
+                if (search) {
+                    const hay = `${item.tourCode} ${item.sector} ${item.vehicle} ${item.driver} ${item.manager} ${item.waybillNum} ${item.notes}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderHistory() {
+            const container = document.getElementById("history-list");
+            const list = getFilteredEntries();
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-500">
+                    Aucune fiche tournée trouvée pour ces critères.
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                const diff = (Number(item.returned) || 0) - (Number(item.taken) || 0);
+                const badgeClass = diff < 0
+                    ? "bg-rose-100 text-rose-800 border-rose-200"
+                    : diff > 0
+                        ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+                        : "bg-slate-100 text-slate-800 border-slate-200";
+                const diffText = diff > 0 ? `+${diff}` : `${diff}`;
+
+                return `
+                <article class="rounded-2xl border border-slate-200 p-4 hover:border-kn-light/60 transition bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-kn-navy text-white text-xs font-extrabold">
+                                Tournée ${escapeHTML(item.tourCode)} — ${escapeHTML(item.sector)}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-lg bg-kn-pale text-kn-navy font-mono text-xs font-extrabold">
+                                ${escapeHTML(item.vehicle)}
+                            </span>
+                            <span class="text-xs font-bold text-slate-600">${formatDateFR(item.date)}</span>
+                            <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                Double signature OK
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-600">
+                            Chauffeur : <strong class="text-slate-800">${escapeHTML(item.driver)}</strong> • Quai K+N : <strong class="text-slate-800">${escapeHTML(item.manager)}</strong> • LV : <span class="font-mono">${escapeHTML(item.waybillNum || "N/A")}</span>
+                        </p>
+                        ${item.notes ? `<p class="text-xs text-slate-500 italic">« ${escapeHTML(item.notes)} »</p>` : ""}
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between md:justify-end gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100">
+                        <div class="flex items-center gap-2 text-xs">
+                            <div class="bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 text-center">
+                                <span class="block text-[10px] text-slate-500">Prises</span>
+                                <strong class="font-extrabold text-kn-navy">${item.taken}</strong>
+                            </div>
+                            <div class="bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 text-center">
+                                <span class="block text-[10px] text-slate-500">Restituées</span>
+                                <strong class="font-extrabold text-emerald-700">${item.returned}</strong>
+                            </div>
+                            <div class="px-3 py-1.5 rounded-xl border text-center ${badgeClass}">
+                                <span class="block text-[10px] opacity-80">Solde</span>
+                                <strong class="font-extrabold">${diffText}</strong>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 no-print">
+                            <button type="button" data-view-id="${escapeHTML(item.id)}"
+                                class="btn-view-entry px-3 py-2 rounded-xl bg-kn-pale hover:bg-kn-light hover:text-white text-kn-navy text-xs font-bold transition">
+                                Voir preuves
+                            </button>
+                            <button type="button" data-delete-id="${escapeHTML(item.id)}" title="Supprimer"
+                                class="btn-delete-entry px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 text-xs font-bold transition">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join("");
+
+            container.querySelectorAll(".btn-view-entry").forEach(btn => {
+                btn.addEventListener("click", () => openEntryModal(btn.dataset.viewId));
+            });
+            container.querySelectorAll(".btn-delete-entry").forEach(btn => {
+                btn.addEventListener("click", () => deleteEntry(btn.dataset.deleteId));
+            });
+        }
+
+        function openEntryModal(id) {
+            const item = entries.find(e => e.id === id);
+            if (!item) return;
+
+            const diff = (Number(item.returned) || 0) - (Number(item.taken) || 0);
+            document.getElementById("modal-title").textContent = `Tournée ${item.tourCode} — ${item.sector} (${item.vehicle})`;
+            document.getElementById("modal-subtitle").textContent = `Date : ${formatDateFR(item.date)} • Horodatage : ${item.timestamp}`;
+
+            let lvBlock = `<p class="text-xs text-slate-500 italic">Aucune image ou PDF joint pour cette tournée.</p>`;
+            if (item.attachment) {
+                if (item.attachment.type === "pdf") {
+                    lvBlock = `<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-700">Fichier PDF : ${escapeHTML(item.attachment.name)}</span>
+                        <a href="${item.attachment.dataUrl}" download="${escapeHTML(item.attachment.name)}" class="px-3 py-1.5 rounded-xl bg-kn-navy text-white text-xs font-bold">Télécharger PDF</a>
+                    </div>`;
+                } else {
+                    lvBlock = `<img src="${item.attachment.dataUrl}" alt="Lettre de voiture" class="w-full max-h-64 object-contain rounded-2xl border border-slate-200 bg-slate-50 p-2">`;
+                }
+            }
+
+            document.getElementById("modal-body").innerHTML = `
+                <div class="flex items-center justify-between bg-white border border-slate-200 rounded-2xl p-3">
+                    <div class="amy-logo-lockup amy-logo-compact" data-theme="light"></div>
+                    <span class="text-[11px] font-bold text-slate-500">Pièce justificative K+N</span>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <span class="text-[11px] text-slate-500 block">Palettes Prises</span>
+                        <strong class="text-xl font-extrabold text-kn-navy">${item.taken}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <span class="text-[11px] text-slate-500 block">Restituées Soir</span>
+                        <strong class="text-xl font-extrabold text-emerald-700">${item.returned}</strong>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <span class="text-[11px] text-slate-500 block">Solde Net</span>
+                        <strong class="text-xl font-extrabold ${diff < 0 ? "text-rose-600" : "text-kn-navy"}">${diff > 0 ? "+" + diff : diff}</strong>
+                    </div>
+                </div>
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs space-y-1">
+                    <p><strong>Chauffeur AMY SERVICES :</strong> ${escapeHTML(item.driver)}</p>
+                    <p><strong>Responsable Quai K+N :</strong> ${escapeHTML(item.manager)}</p>
+                    <p><strong>N° Lettre de Voiture :</strong> ${escapeHTML(item.waybillNum || "Non renseigné")}</p>
+                    ${item.notes ? `<p><strong>Observations :</strong> ${escapeHTML(item.notes)}</p>` : ""}
+                </div>
+                <div>
+                    <h4 class="text-xs font-extrabold text-kn-navy mb-2">Lettre de Voiture numérisée</h4>
+                    ${lvBlock}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="border border-slate-200 rounded-2xl p-3 bg-white">
+                        <span class="text-[11px] font-bold text-slate-500 block mb-1">Signature Chauffeur (${escapeHTML(item.driver)})</span>
+                        <img src="${item.driverSig}" alt="Signature chauffeur" class="h-24 w-full object-contain">
+                    </div>
+                    <div class="border border-slate-200 rounded-2xl p-3 bg-white">
+                        <span class="text-[11px] font-bold text-slate-500 block mb-1">Signature Quai K+N (${escapeHTML(item.manager)})</span>
+                        <img src="${item.managerSig}" alt="Signature responsable quai" class="h-24 w-full object-contain">
+                    </div>
+                </div>
+            `;
+
+            renderAmyServicesLogos();
+            document.getElementById("detail-modal").classList.remove("hidden");
+        }
+
+        function saveEntriesToLocal() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+            } catch (err) {
+                showToast("Mémoire locale saturée : pensez à exporter en CSV/PDF.", "error");
+            }
+        }
+
+        function loadEntriesFromLocal() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    entries = sanitizeEntries(parsed);
+                    if (Array.isArray(parsed) && entries.length !== parsed.length) {
+                        saveEntriesToLocal();
+                    }
+                } catch {
+                    entries = getInitialDemoEntries();
+                    saveEntriesToLocal();
+                }
+            } else {
+                entries = getInitialDemoEntries();
+                saveEntriesToLocal();
+            }
+            updateDashboard();
+            renderHistory();
+        }
+
+        async function persistNewEntry(newEntry) {
+            if (firebaseEnabled && db) {
+                try {
+                    await addDoc(collection(db, "palettes_tours"), newEntry);
+                    showToast("Fiche tournée enregistrée et synchronisée dans le Cloud.", "success");
+                    return;
+                } catch (err) {
+                    showToast("Erreur Cloud Firestore, sauvegarde locale effectuée.", "error");
+                }
+            }
+            entries.unshift(newEntry);
+            entries.sort((a, b) => b.date.localeCompare(a.date));
+            saveEntriesToLocal();
+            updateDashboard();
+            renderHistory();
+            showToast("Fiche tournée enregistrée avec double signature.", "success");
+        }
+
+        async function deleteEntry(id) {
+            if (firebaseEnabled && db) {
+                try {
+                    await deleteDoc(doc(db, "palettes_tours", id));
+                    showToast("Fiche supprimée du Cloud.", "info");
+                    return;
+                } catch {
+                    showToast("Impossible de supprimer sur le serveur.", "error");
+                    return;
+                }
+            }
+            entries = entries.filter(e => e.id !== id);
+            saveEntriesToLocal();
+            updateDashboard();
+            renderHistory();
+            showToast("Fiche supprimée.", "info");
+        }
+
+        function exportCSV() {
+            const list = getFilteredEntries();
+            if (list.length === 0) {
+                showToast("Aucune donnée à exporter.", "error");
+                return;
+            }
+            let csv = "\uFEFFDate;Tournée;Secteur;Véhicule;Chauffeur AMY SERVICES;Responsable Quai K+N;N° Lettre de Voiture;Palettes Prises;Palettes Restituées;Solde;Horodatage;Observations\n";
+            list.forEach(item => {
+                const diff = (Number(item.returned) || 0) - (Number(item.taken) || 0);
+                const row = [
+                    formatDateFR(item.date),
+                    `"${item.tourCode}"`,
+                    `"${item.sector}"`,
+                    `"${item.vehicle}"`,
+                    `"${(item.driver || "").replace(/"/g, '""')}"`,
+                    `"${(item.manager || "").replace(/"/g, '""')}"`,
+                    `"${(item.waybillNum || "").replace(/"/g, '""')}"`,
+                    item.taken,
+                    item.returned,
+                    diff,
+                    `"${item.timestamp}"`,
+                    `"${(item.notes || "").replace(/"/g, '""')}"`
+                ];
+                csv += row.join(";") + "\n";
+            });
+
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `palettes_kn_amy_services_${getTodayISO()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Export CSV téléchargé.", "success");
+        }
+
+        function printReport() {
+            const genEl = document.getElementById("print-generated-date");
+            if (genEl) {
+                const now = new Date();
+                genEl.textContent = `Édité le ${now.toLocaleDateString("fr-FR")} à ${now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+            }
+            window.print();
+        }
+
+        function enterApp(userLabel, isCloud) {
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("app-shell").classList.remove("hidden");
+            document.getElementById("user-display").textContent = userLabel;
+
+            const badge = document.getElementById("sync-status-badge");
+            if (isCloud) {
+                badge.textContent = "Cloud Synchronisé";
+                badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
+            } else {
+                badge.textContent = "Mode Local";
+                badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30";
+            }
+
+            requestAnimationFrame(() => {
+                if (pads["sig-driver"]) pads["sig-driver"].resize();
+                if (pads["sig-manager"]) pads["sig-manager"].resize();
+            });
+
+            if (isCloud && db) {
+                const q = query(collection(db, "palettes_tours"), orderBy("date", "desc"));
+                unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
+                    entries = sanitizeEntries(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
+                    updateDashboard();
+                    renderHistory();
                 });
+            } else {
+                loadEntriesFromLocal();
+            }
+        }
 
-                visible.forEach(e => {
-                    totalRecues += Number(e.recues) || 0;
-                    totalLivrees += Number(e.livrees) || 0;
+        function initApp() {
+            renderAmyServicesLogos();
+            const today = getTodayISO();
+            document.getElementById("entry-date").value = today;
+            document.getElementById("dashboard-ref-date").value = today;
+
+            syncTourFields();
+            updateLiveDiff();
+            initSignaturePad("sig-driver", "placeholder-sig-driver");
+            initSignaturePad("sig-manager", "placeholder-sig-manager");
+
+            document.getElementById("entry-tour-select").addEventListener("change", syncTourFields);
+            document.getElementById("entry-taken").addEventListener("input", updateLiveDiff);
+            document.getElementById("entry-returned").addEventListener("input", updateLiveDiff);
+
+            document.querySelectorAll(".counter-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const target = document.getElementById(btn.dataset.target);
+                    const delta = parseInt(btn.dataset.delta, 10);
+                    const nextVal = Math.max(0, (parseInt(target.value, 10) || 0) + delta);
+                    target.value = nextVal;
+                    updateLiveDiff();
                 });
+            });
 
-                const solde = totalRecues - totalLivrees;
-                document.getElementById('kpi-recues').textContent = totalRecues;
-                document.getElementById('kpi-livrees').textContent = totalLivrees;
-                document.getElementById('kpi-solde').textContent = solde > 0 ? `+${solde}` : `${solde}`;
-                document.getElementById('kpi-count').textContent = visible.length;
+            document.getElementById("clear-sig-driver").addEventListener("click", () => pads["sig-driver"].clear());
+            document.getElementById("clear-sig-manager").addEventListener("click", () => pads["sig-manager"].clear());
 
-                const tbody = document.getElementById('history-tbody');
-                tbody.innerHTML = '';
+            document.getElementById("waybill-file-input").addEventListener("change", (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const isPdf = file.type === "application/pdf";
+                    currentWaybillAttachment = {
+                        type: isPdf ? "pdf" : "image",
+                        name: file.name,
+                        dataUrl: reader.result
+                    };
+                    renderWaybillPreview();
+                    showToast(`Lettre de voiture « ${file.name} » jointe.`, "success");
+                };
+                reader.readAsDataURL(file);
+            });
 
-                if (visible.length === 0) {
-                    tbody.innerHTML = `
-                        <tr>
-                            <td colspan="8" class="py-8 text-center text-slate-400 text-xs sm:text-sm">
-                                Aucun mouvement enregistré pour le moment.
-                            </td>
-                        </tr>`;
+            document.getElementById("btn-clear-waybill").addEventListener("click", () => {
+                currentWaybillAttachment = null;
+                currentLvMeta = null;
+                document.getElementById("waybill-file-input").value = "";
+                renderWaybillPreview();
+            });
+
+            document.getElementById("btn-load-lv1010").addEventListener("click", () => {
+                document.getElementById("entry-tour-select").value = "1010";
+                syncTourFields();
+                document.getElementById("entry-waybill-num").value = LV_1010_CHAPONNAY.waybillNum;
+                document.getElementById("entry-taken").value = LV_1010_CHAPONNAY.taken;
+                document.getElementById("entry-notes").value = "LV Chaponnay (19 exp., 29 UM, 5 068 kg) : LECLERC 1 PALETTE + 1 LONGUEUR, OMS-M 1 PH 60X80.";
+                currentLvMeta = LV_1010_CHAPONNAY.meta;
+                currentWaybillAttachment = {
+                    type: "image",
+                    name: "LV-1010-Chaponnay.svg",
+                    dataUrl: createWaybillSVG(LV_1010_CHAPONNAY.waybillNum, formatDateFR(document.getElementById("entry-date").value), "1010 — Chaponnay", "GX-105-MH", 1)
+                };
+                updateLiveDiff();
+                renderWaybillPreview();
+                showToast("Données de la LV Tournée 1010 (Chaponnay / GX-105-MH) chargées.", "info");
+            });
+
+            document.getElementById("palette-form").addEventListener("submit", async (e) => {
+                e.preventDefault();
+                if (!pads["sig-driver"].isSigned() || !pads["sig-manager"].isSigned()) {
+                    showToast("Les deux signatures (Chauffeur + Responsable Quai K+N) sont obligatoires.", "error");
                     return;
                 }
 
-                visible.forEach(item => {
-                    const rec = Number(item.recues) || 0;
-                    const liv = Number(item.livrees) || 0;
-                    const diff = rec - liv;
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-slate-50/80';
+                const tourCode = document.getElementById("entry-tour-select").value;
+                const tourInfo = TOURS[tourCode];
+                const date = document.getElementById("entry-date").value;
+                const driver = document.getElementById("entry-driver").value.trim();
+                const manager = document.getElementById("entry-manager").value.trim();
+                const waybillNum = document.getElementById("entry-waybill-num").value.trim();
+                const taken = Math.max(0, parseInt(document.getElementById("entry-taken").value, 10) || 0);
+                const returned = Math.max(0, parseInt(document.getElementById("entry-returned").value, 10) || 0);
+                const notes = document.getElementById("entry-notes").value.trim();
 
-                    const cmrBtn = item.cmrScan
-                        ? `<button type="button" data-view-cmr="${escapeHtml(item.id)}" class="px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-[10px] font-bold">Voir CMR</button>`
-                        : '';
-                    const sigBadges = [
-                        cmrBtn,
-                        item.sigDriver ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Chauffeur</span>' : '',
-                        item.sigClient ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Client</span>' : ''
-                    ].filter(Boolean).join(' ') || '<span class="text-slate-300 text-xs">—</span>';
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
-                    tr.innerHTML = `
-                        <td class="py-2.5 px-2 font-medium whitespace-nowrap">${escapeHtml(item.date || '')}</td>
-                        <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-lg bg-kn-light text-kn-blue font-bold text-xs">${escapeHtml(item.tour || '')}</span></td>
-                        <td class="py-2.5 px-2">
-                            <div class="font-bold text-slate-800">${escapeHtml(item.client || '')}</div>
-                            ${item.cmr ? `<div class="text-[11px] font-semibold text-kn-blue">CMR : ${escapeHtml(item.cmr)}</div>` : ''}
-                            ${item.note ? `<div class="text-xs text-slate-500">${escapeHtml(item.note)}</div>` : ''}
-                        </td>
-                        <td class="py-2.5 px-2 text-right font-bold text-kn-blue">${rec}</td>
-                        <td class="py-2.5 px-2 text-right font-bold text-emerald-600">${liv}</td>
-                        <td class="py-2.5 px-2 text-right font-black ${diff >= 0 ? 'text-slate-800' : 'text-rose-600'}">${diff > 0 ? `+${diff}` : diff}</td>
-                        <td class="py-2.5 px-2 whitespace-nowrap space-x-1">${sigBadges}</td>
-                        <td class="py-2.5 px-2 text-right no-print">
-                            <button type="button" data-delete="${escapeHtml(item.id)}" class="text-xs font-bold text-rose-600 hover:underline">Suppr.</button>
-                        </td>
-                    `;
-                    tbody.appendChild(tr);
+                const entry = {
+                    id: "kn-" + Date.now(),
+                    date,
+                    tourCode: tourInfo.code,
+                    sector: tourInfo.sector,
+                    vehicle: tourInfo.vehicle,
+                    driver,
+                    manager,
+                    waybillNum,
+                    taken,
+                    returned,
+                    notes,
+                    attachment: currentWaybillAttachment,
+                    meta: currentLvMeta,
+                    driverSig: pads["sig-driver"].canvas.toDataURL("image/png"),
+                    managerSig: pads["sig-manager"].canvas.toDataURL("image/png"),
+                    timestamp: `${formatDateFR(date)} à ${timeStr}`
+                };
+
+                await persistNewEntry(entry);
+
+                document.getElementById("entry-taken").value = 0;
+                document.getElementById("entry-returned").value = 0;
+                document.getElementById("entry-notes").value = "";
+                document.getElementById("entry-waybill-num").value = "";
+                currentWaybillAttachment = null;
+                currentLvMeta = null;
+                renderWaybillPreview();
+                updateLiveDiff();
+                pads["sig-driver"].clear();
+                pads["sig-manager"].clear();
+            });
+
+            document.getElementById("dashboard-tour-filter").addEventListener("change", (e) => {
+                document.getElementById("history-tour-filter").value = e.target.value;
+                updateDashboard();
+                renderHistory();
+            });
+            document.getElementById("dashboard-ref-date").addEventListener("change", () => {
+                updateDashboard();
+                renderHistory();
+            });
+            document.getElementById("history-tour-filter").addEventListener("change", renderHistory);
+            document.getElementById("history-period-filter").addEventListener("change", renderHistory);
+            document.getElementById("history-search").addEventListener("input", renderHistory);
+
+            document.getElementById("btn-export-csv").addEventListener("click", exportCSV);
+            document.getElementById("btn-print-pdf").addEventListener("click", printReport);
+            document.getElementById("btn-close-modal").addEventListener("click", () => {
+                document.getElementById("detail-modal").classList.add("hidden");
+            });
+            document.getElementById("detail-modal").addEventListener("click", (e) => {
+                if (e.target.id === "detail-modal") {
+                    document.getElementById("detail-modal").classList.add("hidden");
+                }
+            });
+
+            if (firebaseEnabled) {
+                const app = initializeApp(FIREBASE_CONFIG);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                document.getElementById("auth-mode-badge").textContent = "Cloud Firebase";
+                document.getElementById("demo-access-box").classList.add("hidden");
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        enterApp(user.email, true);
+                    } else {
+                        if (unsubscribeSnapshot) unsubscribeSnapshot();
+                        document.getElementById("app-shell").classList.add("hidden");
+                        document.getElementById("auth-screen").classList.remove("hidden");
+                    }
                 });
 
-                tbody.querySelectorAll('[data-view-cmr]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const id = btn.getAttribute('data-view-cmr');
-                        const found = loadEntries().find(x => String(x.id) === String(id));
-                        if (found && found.cmrScan) {
-                            const label = found.cmr ? `CMR ${found.cmr} — ${found.client || ''}` : (found.client || 'Lettre de voiture CMR');
-                            openCmrModal(label, found.cmrScan);
-                        }
-                    });
+                document.getElementById("login-form").addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById("login-email").value.trim();
+                    const pass = document.getElementById("login-password").value;
+                    try {
+                        await signInWithEmailAndPassword(auth, email, pass);
+                    } catch (err) {
+                        showToast("Identifiant ou mot de passe incorrect.", "error");
+                    }
+                });
+            } else {
+                const savedUser = localStorage.getItem(LOCAL_AUTH_KEY);
+                if (savedUser) {
+                    enterApp(savedUser, false);
+                }
+
+                document.getElementById("login-form").addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById("login-email").value.trim();
+                    if (!email) return;
+                    localStorage.setItem(LOCAL_AUTH_KEY, email);
+                    enterApp(email, false);
                 });
 
-                tbody.querySelectorAll('[data-delete]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const id = btn.getAttribute('data-delete');
-                        const updated = loadEntries().filter(x => String(x.id) !== String(id));
-                        saveEntries(updated);
-                        renderAll();
-                        showBanner('Ligne supprimée.', 'info');
-                    });
+                document.getElementById("btn-demo-login").addEventListener("click", () => {
+                    const demoUser = "exploitation@amy-services.fr (Local)";
+                    localStorage.setItem(LOCAL_AUTH_KEY, demoUser);
+                    enterApp(demoUser, false);
                 });
             }
 
-            function setAuthenticated(userLabel) {
-                if (userLabel) {
-                    writeStore(SESSION_KEY, userLabel);
-                }
-                const activeUser = readStore(SESSION_KEY);
-                const loginScreen = document.getElementById('login-screen');
-                const appScreen = document.getElementById('app-screen');
-                const userDisplay = document.getElementById('user-display');
-
-                if (activeUser) {
-                    loginScreen.classList.add('hidden');
-                    appScreen.classList.remove('hidden');
-                    appScreen.classList.add('flex');
-                    if (userDisplay) userDisplay.textContent = activeUser;
-                    renderAll();
+            document.getElementById("btn-logout").addEventListener("click", async () => {
+                if (firebaseEnabled && auth) {
+                    await signOut(auth);
                 } else {
-                    appScreen.classList.add('hidden');
-                    appScreen.classList.remove('flex');
-                    loginScreen.classList.remove('hidden');
+                    localStorage.removeItem(LOCAL_AUTH_KEY);
+                    document.getElementById("app-shell").classList.add("hidden");
+                    document.getElementById("auth-screen").classList.remove("hidden");
                 }
-            }
-
-            document.querySelectorAll('[data-clear]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const target = btn.getAttribute('data-clear');
-                    if (target === 'sig-driver' && driverPad) driverPad.clear();
-                    if (target === 'sig-client' && clientPad) clientPad.clear();
-                });
+                renderAmyServicesLogos();
             });
+        }
 
-            document.getElementById('cmr-camera-input').addEventListener('change', e => {
-                const file = e.target.files && e.target.files[0];
-                handleCmrFileSelected(file);
-                e.target.value = '';
-            });
-
-            document.getElementById('cmr-file-input').addEventListener('change', e => {
-                const file = e.target.files && e.target.files[0];
-                handleCmrFileSelected(file);
-                e.target.value = '';
-            });
-
-            document.getElementById('btn-clear-cmr').addEventListener('click', () => {
-                currentCmrScan = null;
-                updateCmrPreview();
-            });
-
-            document.getElementById('cmr-preview-img').addEventListener('click', () => {
-                if (currentCmrScan && currentCmrScan.dataUrl) {
-                    openCmrModal(currentCmrScan.name || 'Aperçu lettre de voiture', currentCmrScan.dataUrl);
-                }
-            });
-
-            document.getElementById('btn-close-cmr-modal').addEventListener('click', closeCmrModal);
-            document.getElementById('cmr-modal').addEventListener('click', e => {
-                if (e.target.id === 'cmr-modal') closeCmrModal();
-            });
-
-            document.getElementById('login-form').addEventListener('submit', e => {
-                e.preventDefault();
-                const email = (document.getElementById('login-email').value || '').trim();
-                setAuthenticated(email || 'Chauffeur A.M.Y SERVICES');
-            });
-
-            document.getElementById('btn-demo-login').addEventListener('click', () => {
-                setAuthenticated('Démo Locale • A.M.Y SERVICES');
-            });
-
-            document.getElementById('btn-logout').addEventListener('click', () => {
-                removeStore(SESSION_KEY);
-                setAuthenticated('');
-            });
-
-            const dateInput = document.getElementById('entry-date');
-            if (dateInput && !dateInput.value) {
-                dateInput.value = new Date().toISOString().slice(0, 10);
-            }
-
-            document.getElementById('entry-form').addEventListener('submit', e => {
-                e.preventDefault();
-                const entries = loadEntries();
-                entries.unshift({
-                    id: Date.now(),
-                    date: document.getElementById('entry-date').value,
-                    tour: document.getElementById('entry-tour').value,
-                    client: document.getElementById('entry-client').value.trim(),
-                    cmr: document.getElementById('entry-cmr').value.trim(),
-                    recues: Number(document.getElementById('entry-recues').value) || 0,
-                    livrees: Number(document.getElementById('entry-livrees').value) || 0,
-                    note: document.getElementById('entry-note').value.trim(),
-                    cmrScan: currentCmrScan ? currentCmrScan.dataUrl : '',
-                    cmrName: currentCmrScan ? currentCmrScan.name : '',
-                    sigDriver: driverPad ? driverPad.toDataURL() : '',
-                    sigClient: clientPad ? clientPad.toDataURL() : ''
-                });
-                saveEntries(entries);
-                document.getElementById('entry-client').value = '';
-                document.getElementById('entry-cmr').value = '';
-                document.getElementById('entry-recues').value = '0';
-                document.getElementById('entry-livrees').value = '0';
-                document.getElementById('entry-note').value = '';
-                currentCmrScan = null;
-                updateCmrPreview();
-                if (driverPad) driverPad.clear();
-                if (clientPad) clientPad.clear();
-                renderAll();
-                showBanner('Mouvement enregistré avec succès.', 'success');
-            });
-
-            document.getElementById('filter-tour').addEventListener('change', renderAll);
-            document.getElementById('filter-search').addEventListener('input', renderAll);
-
-            document.getElementById('btn-export-csv').addEventListener('click', () => {
-                const entries = loadEntries();
-                const headers = ['Date', 'Tournee', 'Client', 'CMR', 'Recues', 'Livrees', 'Solde', 'Scan_CMR', 'Observation'];
-                const rows = entries.map(e => {
-                    const rec = Number(e.recues) || 0;
-                    const liv = Number(e.livrees) || 0;
-                    return [
-                        e.date || '',
-                        e.tour || '',
-                        `"${String(e.client || '').replace(/"/g, '""')}"`,
-                        `"${String(e.cmr || '').replace(/"/g, '""')}"`,
-                        rec,
-                        liv,
-                        rec - liv,
-                        e.cmrScan ? 'Oui' : 'Non',
-                        `"${String(e.note || '').replace(/"/g, '""')}"`
-                    ].join(';');
-                });
-                const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
-                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'palettes_kn_amy_services.csv';
-                a.click();
-                URL.revokeObjectURL(url);
-                showBanner('Export CSV généré.', 'success');
-            });
-
-            document.getElementById('btn-print').addEventListener('click', () => {
-                window.print();
-            });
-
-            document.getElementById('btn-clear-all').addEventListener('click', () => {
-                showBanner('Vider tout l’historique enregistré ?', 'warn', () => {
-                    saveEntries([]);
-                    renderAll();
-                    showBanner('Historique vidé.', 'info');
-                });
-            });
-
-            setAuthenticated(readStore(SESSION_KEY) || '');
-        })();
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp);
+        } else {
+            initApp();
+        }
     </script>
 </body>
 </html>
