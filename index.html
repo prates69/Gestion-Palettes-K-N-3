@@ -1,15 +1,132 @@
-<!-- ... existing code ... -->
-        <!-- EN-TÊTE ULTRA-COMPACT SUR MOBILE -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gestion Palettes K+N • AMY SERVICES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Configuration des couleurs de marque A.M.Y SERVICES / K+N
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        kn: {
+                            navy: '#00245D',
+                            blue: '#0033A0',
+                            light: '#EBF2FF',
+                            sky: '#00A9E0'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Empêche le débordement horizontal et assure un rendu fluide sur mobile */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #F4F7FB;
+            color: #0F172A;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        canvas.sig-pad {
+            touch-action: none;
+            background-color: #FFFFFF;
+            border: 1.5px dashed #CBD5E1;
+            border-radius: 0.75rem;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: #FFFFFF !important; }
+            .print-shadow-none { box-shadow: none !important; border: 1px solid #E2E8F0 !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ÉCRAN DE CONNEXION -->
+    <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-kn-navy via-kn-blue to-sky-800">
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 space-y-5">
+            <div class="text-center space-y-2">
+                <!-- Logo officiel A.M.Y SERVICES (image locale + repli vectoriel orbital) -->
+                <div id="login-amy-logo" class="inline-flex flex-col items-center gap-1.5 px-4 py-3 rounded-2xl bg-white border border-slate-200 shadow-sm max-w-full">
+                    <img src="logo_entreprise.jpg" alt="Logo A.M.Y SERVICES — La qualité & un service exemplaire"
+                        class="max-h-24 w-auto object-contain"
+                        onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+                    <div class="hidden flex-col items-center gap-1">
+                        <svg class="w-14 h-14 shrink-0" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Symbole A.M.Y SERVICES">
+                            <ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(-35 40 40)" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                            <ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(35 40 40)" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                            <ellipse cx="40" cy="40" rx="11" ry="28" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                            <circle cx="40" cy="40" r="6.5" fill="#0F172A"/>
+                            <circle cx="58" cy="21" r="4.2" fill="#0F172A"/>
+                            <circle cx="23" cy="57" r="4.2" fill="#0F172A"/>
+                        </svg>
+                        <div class="text-sm font-black tracking-[0.18em] text-slate-900">A.M.Y SERVICES</div>
+                        <div class="text-[9px] font-bold tracking-[0.14em] uppercase text-slate-600">La qualité &amp; un service exemplaire</div>
+                    </div>
+                </div>
+                <h1 class="text-xl font-extrabold text-kn-navy">Suivi Palettes Europe</h1>
+                <p class="text-xs text-slate-500">Tournées 1001 &amp; 1010 — Connexion chauffeur / exploitation</p>
+            </div>
+
+            <form id="login-form" class="space-y-3.5">
+                <div>
+                    <label for="login-email" class="block text-xs font-bold text-slate-700 mb-1">Identifiant / E-mail</label>
+                    <input type="text" id="login-email" placeholder="chauffeur@amy-services.fr"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1">Mot de passe</label>
+                    <input type="password" id="login-password" placeholder="••••"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                </div>
+                <button type="submit"
+                    class="w-full py-2.5 px-4 rounded-xl bg-kn-blue hover:bg-kn-navy text-white font-bold text-sm shadow transition">
+                    Se connecter
+                </button>
+            </form>
+
+            <div class="pt-2 border-t border-slate-100">
+                <button type="button" id="btn-demo-login"
+                    class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+                    Accès rapide Démonstration Locale
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- APPLICATION PRINCIPALE -->
+    <div id="app-screen" class="hidden min-h-screen flex-col">
+
+        <!-- EN-TÊTE COMPACT SUR MOBILE -->
         <header class="bg-kn-navy text-white shadow-sm sticky top-0 z-30 no-print">
             <div class="max-w-6xl mx-auto px-2 sm:px-4 py-1 sm:py-2 flex items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1.5 min-w-0">
-                    <div class="bg-white rounded px-1 py-0.5 shadow-sm shrink-0 flex items-center justify-center">
-                        <div class="amy-logo-lockup amy-logo-compact" data-theme="light"></div>
+                    <!-- Badge logo officiel A.M.Y SERVICES dans la barre supérieure -->
+                    <div id="header-amy-logo" class="bg-white rounded-lg px-1.5 py-0.5 shadow-sm shrink-0 flex items-center gap-1.5">
+                        <img src="logo_entreprise.jpg" alt="A.M.Y SERVICES"
+                            class="h-5 sm:h-6 w-auto object-contain"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+                        <div class="hidden items-center gap-1.5">
+                            <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Symbole A.M.Y SERVICES">
+                                <ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(-35 40 40)" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round"/>
+                                <ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(35 40 40)" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round"/>
+                                <ellipse cx="40" cy="40" rx="11" ry="28" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round"/>
+                                <circle cx="40" cy="40" r="6.5" fill="#0F172A"/>
+                                <circle cx="58" cy="21" r="4.2" fill="#0F172A"/>
+                                <circle cx="23" cy="57" r="4.2" fill="#0F172A"/>
+                            </svg>
+                            <span class="text-slate-900 font-black text-[10px] sm:text-xs tracking-wider">A.M.Y SERVICES</span>
+                        </div>
                     </div>
                     <div class="min-w-0 leading-tight">
                         <div class="flex items-center gap-1.5">
-                            <h1 class="text-[11px] sm:text-base font-extrabold tracking-tight truncate">Palettes K+N • AMY</h1>
-                            <span id="sync-status-badge" class="hidden sm:inline-block shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
+                            <h1 class="text-[11px] sm:text-base font-extrabold tracking-tight truncate">Palettes K+N</h1>
+                            <span class="hidden sm:inline-block shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
                                 Mode Local
                             </span>
                         </div>
@@ -32,67 +149,550 @@
             </div>
         </header>
 
+        <!-- BANDEAU MESSAGE INLINE (REMPLACE ALERT/CONFIRM) -->
+        <div id="status-banner" class="hidden max-w-6xl w-full mx-auto px-2 sm:px-4 pt-2 no-print">
+            <div id="status-banner-inner" class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border">
+                <span id="status-banner-text"></span>
+                <div id="status-banner-actions" class="flex items-center gap-2 shrink-0"></div>
+            </div>
+        </div>
+
         <!-- CONTENU PRINCIPAL -->
         <main class="max-w-6xl w-full mx-auto px-2 sm:px-4 py-2.5 sm:py-6 space-y-3 sm:space-y-5 flex-1">
-<!-- ... existing code ... -->
-        // =====================================================================
-        // DONNÉES INITIALES (VIDES AU DÉMARRAGE POUR ÉVITER TOUT EXEMPLE PAR DÉFAUT)
-        // =====================================================================
-        const memoryStorageFallback = {};
 
-        function safeReadStorage(key) {
-            try {
-                if (window.localStorage) {
-                    return window.localStorage.getItem(key);
+            <!-- INDICATEURS SYNTHÈSE -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 print-shadow-none">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Reçues (Chargées)</p>
+                    <p id="kpi-recues" class="text-2xl sm:text-3xl font-black text-kn-blue mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 print-shadow-none">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Livrées (Déchargées)</p>
+                    <p id="kpi-livrees" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 print-shadow-none">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Solde Net (Reçues - Livrées)</p>
+                    <p id="kpi-solde" class="text-2xl sm:text-3xl font-black text-kn-navy mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80 print-shadow-none">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tournées enregistrées</p>
+                    <p id="kpi-count" class="text-2xl sm:text-3xl font-black text-slate-700 mt-1">0</p>
+                </div>
+            </section>
+
+            <!-- FORMULAIRE SAISIE + SIGNATURES -->
+            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4 no-print">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <h2 class="text-base sm:text-lg font-extrabold text-kn-navy">Nouvelle saisie de palettes</h2>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btn-export-csv"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs border border-emerald-200 transition">
+                            Export CSV
+                        </button>
+                        <button type="button" id="btn-print"
+                            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition">
+                            Imprimer / PDF
+                        </button>
+                        <button type="button" id="btn-clear-all"
+                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition">
+                            Vider
+                        </button>
+                    </div>
+                </div>
+
+                <form id="entry-form" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div>
+                            <label for="entry-date" class="block text-xs font-bold text-slate-700 mb-1">Date</label>
+                            <input type="date" id="entry-date" required
+                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                        </div>
+                        <div>
+                            <label for="entry-tour" class="block text-xs font-bold text-slate-700 mb-1">Tournée</label>
+                            <select id="entry-tour"
+                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                                <option value="1001">Tournée 1001</option>
+                                <option value="1010">Tournée 1010</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="entry-client" class="block text-xs font-bold text-slate-700 mb-1">Client / Quai / N° CMR</label>
+                            <input type="text" id="entry-client" required placeholder="Ex. Kuehne+Nagel Quai 4"
+                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                        </div>
+                        <div>
+                            <label for="entry-recues" class="block text-xs font-bold text-slate-700 mb-1">Palettes Reçues (+)</label>
+                            <input type="number" id="entry-recues" min="0" value="0" required
+                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                        </div>
+                        <div>
+                            <label for="entry-livrees" class="block text-xs font-bold text-slate-700 mb-1">Palettes Livrées (-)</label>
+                            <input type="number" id="entry-livrees" min="0" value="0" required
+                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="entry-note" class="block text-xs font-bold text-slate-700 mb-1">Observation / Réserve</label>
+                        <input type="text" id="entry-note" placeholder="Optionnel (ex. palettes abîmées, échange bon...)"
+                            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                    </div>
+
+                    <!-- DOUBLE SIGNATURE -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-slate-700">Signature Chauffeur (A.M.Y SERVICES)</span>
+                                <button type="button" data-clear="sig-driver" class="text-[11px] font-semibold text-kn-blue hover:underline">Effacer</button>
+                            </div>
+                            <canvas id="sig-driver" width="420" height="110" class="sig-pad w-full h-28"></canvas>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-slate-700">Signature Client / Réceptionnaire</span>
+                                <button type="button" data-clear="sig-client" class="text-[11px] font-semibold text-kn-blue hover:underline">Effacer</button>
+                            </div>
+                            <canvas id="sig-client" width="420" height="110" class="sig-pad w-full h-28"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit"
+                            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-kn-blue hover:bg-kn-navy text-white font-bold text-sm shadow transition">
+                            Enregistrer la ligne
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- FILTRES ET HISTORIQUE -->
+            <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4 print-shadow-none">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-base sm:text-lg font-extrabold text-kn-navy">Historique des mouvements</h2>
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <select id="filter-tour"
+                            class="px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700">
+                            <option value="ALL">Toutes tournées</option>
+                            <option value="1001">Tournée 1001</option>
+                            <option value="1010">Tournée 1010</option>
+                        </select>
+                        <input type="text" id="filter-search" placeholder="Filtrer client / date..."
+                            class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 text-slate-700">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="py-2.5 px-2">Date</th>
+                                <th class="py-2.5 px-2">Tournée</th>
+                                <th class="py-2.5 px-2">Client / Lieu</th>
+                                <th class="py-2.5 px-2 text-right">Reçues</th>
+                                <th class="py-2.5 px-2 text-right">Livrées</th>
+                                <th class="py-2.5 px-2 text-right">Solde</th>
+                                <th class="py-2.5 px-2">Signatures</th>
+                                <th class="py-2.5 px-2 text-right no-print">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        (function () {
+            const STORAGE_KEY = 'amy_palettes_kn_v1';
+            const SESSION_KEY = 'amy_palettes_kn_session_v1';
+            const memoryStore = {};
+
+            // Stockage sécurisé avec repli mémoire si localStorage est bloqué
+            function readStore(key) {
+                try {
+                    if (window.localStorage) return window.localStorage.getItem(key);
+                } catch (err) {
+                    // Repli mémoire
                 }
-            } catch (e) {
-                // Repli mémoire si le stockage local est bloqué sur mobile
+                return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
             }
-            return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
-                ? memoryStorageFallback[key]
-                : null;
-        }
 
-        function safeWriteStorage(key, value) {
-            try {
-                if (window.localStorage) {
-                    window.localStorage.setItem(key, value);
+            function writeStore(key, val) {
+                try {
+                    if (window.localStorage) window.localStorage.setItem(key, val);
+                } catch (err) {
+                    // Repli mémoire
                 }
-            } catch (e) {
-                // Repli mémoire si le stockage local est bloqué sur mobile
+                memoryStore[key] = val;
             }
-            memoryStorageFallback[key] = value;
-        }
 
-        function getDefaultSeedData() {
-            return [];
-        }
-
-        // Initialisation propre des données en local
-        function initLocalData() {
-            let raw = safeReadStorage(STORAGE_KEY);
-            if (!raw) {
-                const seed = getDefaultSeedData();
-                safeWriteStorage(STORAGE_KEY, JSON.stringify(seed));
-                return seed;
+            function removeStore(key) {
+                try {
+                    if (window.localStorage) window.localStorage.removeItem(key);
+                } catch (err) {
+                    // Repli mémoire
+                }
+                delete memoryStore[key];
             }
-            try {
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) return [];
-                // Filtre de sécurité : supprime d'éventuels exemples du 05/12 à 14 ou 15 palettes
-                const cleaned = parsed.filter(item => {
-                    if (!item) return false;
-                    const isExample0512 =
-                        item.date === "2026-12-05" &&
-                        (Number(item.palettesRecues) === 14 || Number(item.palettesLivrees) === 15);
-                    return !isExample0512;
+
+            // Affichage non bloquant de notifications et confirmations dans la page
+            function showBanner(message, type, confirmCallback) {
+                const banner = document.getElementById('status-banner');
+                const inner = document.getElementById('status-banner-inner');
+                const textEl = document.getElementById('status-banner-text');
+                const actionsEl = document.getElementById('status-banner-actions');
+                if (!banner || !inner || !textEl || !actionsEl) return;
+
+                const palette = {
+                    info: 'bg-sky-50 text-sky-900 border-sky-200',
+                    success: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+                    warn: 'bg-amber-50 text-amber-900 border-amber-200'
+                };
+
+                inner.className = `flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border ${palette[type] || palette.info}`;
+                textEl.textContent = message;
+                actionsEl.innerHTML = '';
+
+                if (typeof confirmCallback === 'function') {
+                    const yesBtn = document.createElement('button');
+                    yesBtn.type = 'button';
+                    yesBtn.className = 'px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700';
+                    yesBtn.textContent = 'Confirmer';
+                    yesBtn.addEventListener('click', () => {
+                        banner.classList.add('hidden');
+                        confirmCallback();
+                    });
+
+                    const noBtn = document.createElement('button');
+                    noBtn.type = 'button';
+                    noBtn.className = 'px-2.5 py-1 rounded-lg bg-white text-slate-700 border border-slate-300 text-[11px] font-bold hover:bg-slate-100';
+                    noBtn.textContent = 'Annuler';
+                    noBtn.addEventListener('click', () => banner.classList.add('hidden'));
+
+                    actionsEl.appendChild(yesBtn);
+                    actionsEl.appendChild(noBtn);
+                } else {
+                    const closeBtn = document.createElement('button');
+                    closeBtn.type = 'button';
+                    closeBtn.className = 'px-2 py-0.5 rounded-lg bg-white/80 text-slate-700 text-[11px] font-bold';
+                    closeBtn.textContent = 'OK';
+                    closeBtn.addEventListener('click', () => banner.classList.add('hidden'));
+                    actionsEl.appendChild(closeBtn);
+                }
+
+                banner.classList.remove('hidden');
+            }
+
+            // Chargement des tournées en excluant les anciens exemples du 05/12 (14 / 15 palettes)
+            function loadEntries() {
+                const raw = readStore(STORAGE_KEY);
+                if (!raw) return [];
+                try {
+                    const arr = JSON.parse(raw);
+                    if (!Array.isArray(arr)) return [];
+                    const filtered = arr.filter(item => {
+                        if (!item) return false;
+                        const isLegacyExample =
+                            item.date === '2026-12-05' &&
+                            (Number(item.recues) === 14 || Number(item.livrees) === 15);
+                        return !isLegacyExample;
+                    });
+                    if (filtered.length !== arr.length) {
+                        writeStore(STORAGE_KEY, JSON.stringify(filtered));
+                    }
+                    return filtered;
+                } catch (err) {
+                    return [];
+                }
+            }
+
+            function saveEntries(entries) {
+                writeStore(STORAGE_KEY, JSON.stringify(entries));
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function initSignaturePad(canvasId) {
+                const canvas = document.getElementById(canvasId);
+                if (!canvas) return null;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return null;
+
+                ctx.strokeStyle = '#00245D';
+                ctx.lineWidth = 2.4;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                let drawing = false;
+                let hasDrawn = false;
+
+                function getPos(evt) {
+                    const rect = canvas.getBoundingClientRect();
+                    const touch = evt.touches && evt.touches[0];
+                    const clientX = touch ? touch.clientX : evt.clientX;
+                    const clientY = touch ? touch.clientY : evt.clientY;
+                    const scaleX = canvas.width / (rect.width || 1);
+                    const scaleY = canvas.height / (rect.height || 1);
+                    return {
+                        x: (clientX - rect.left) * scaleX,
+                        y: (clientY - rect.top) * scaleY
+                    };
+                }
+
+                function start(evt) {
+                    evt.preventDefault();
+                    drawing = true;
+                    const p = getPos(evt);
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                }
+
+                function move(evt) {
+                    if (!drawing) return;
+                    evt.preventDefault();
+                    const p = getPos(evt);
+                    ctx.lineTo(p.x, p.y);
+                    ctx.stroke();
+                    hasDrawn = true;
+                }
+
+                function end() {
+                    drawing = false;
+                }
+
+                canvas.addEventListener('mousedown', start);
+                canvas.addEventListener('mousemove', move);
+                window.addEventListener('mouseup', end);
+
+                canvas.addEventListener('touchstart', start, { passive: false });
+                canvas.addEventListener('touchmove', move, { passive: false });
+                canvas.addEventListener('touchend', end);
+
+                return {
+                    clear() {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        hasDrawn = false;
+                    },
+                    toDataURL() {
+                        if (!hasDrawn) return '';
+                        try {
+                            return canvas.toDataURL('image/png');
+                        } catch (err) {
+                            return '';
+                        }
+                    }
+                };
+            }
+
+            const driverPad = initSignaturePad('sig-driver');
+            const clientPad = initSignaturePad('sig-client');
+
+            function renderAll() {
+                const entries = loadEntries();
+                const tourFilter = document.getElementById('filter-tour').value;
+                const searchFilter = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+
+                let totalRecues = 0;
+                let totalLivrees = 0;
+
+                const visible = entries.filter(e => {
+                    const matchTour = tourFilter === 'ALL' || String(e.tour) === tourFilter;
+                    const hay = `${e.date || ''} ${e.tour || ''} ${e.client || ''} ${e.note || ''}`.toLowerCase();
+                    const matchSearch = !searchFilter || hay.includes(searchFilter);
+                    return matchTour && matchSearch;
                 });
-                if (cleaned.length !== parsed.length) {
-                    safeWriteStorage(STORAGE_KEY, JSON.stringify(cleaned));
+
+                visible.forEach(e => {
+                    totalRecues += Number(e.recues) || 0;
+                    totalLivrees += Number(e.livrees) || 0;
+                });
+
+                const solde = totalRecues - totalLivrees;
+                document.getElementById('kpi-recues').textContent = totalRecues;
+                document.getElementById('kpi-livrees').textContent = totalLivrees;
+                document.getElementById('kpi-solde').textContent = solde > 0 ? `+${solde}` : `${solde}`;
+                document.getElementById('kpi-count').textContent = visible.length;
+
+                const tbody = document.getElementById('history-tbody');
+                tbody.innerHTML = '';
+
+                if (visible.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="py-8 text-center text-slate-400 text-xs sm:text-sm">
+                                Aucun mouvement enregistré pour le moment.
+                            </td>
+                        </tr>`;
+                    return;
                 }
-                return cleaned;
-            } catch (e) {
-                return [];
+
+                visible.forEach(item => {
+                    const rec = Number(item.recues) || 0;
+                    const liv = Number(item.livrees) || 0;
+                    const diff = rec - liv;
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50/80';
+
+                    const sigBadges = [
+                        item.sigDriver ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Chauffeur</span>' : '',
+                        item.sigClient ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Client</span>' : ''
+                    ].filter(Boolean).join(' ') || '<span class="text-slate-300 text-xs">—</span>';
+
+                    tr.innerHTML = `
+                        <td class="py-2.5 px-2 font-medium whitespace-nowrap">${escapeHtml(item.date || '')}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-lg bg-kn-light text-kn-blue font-bold text-xs">${escapeHtml(item.tour || '')}</span></td>
+                        <td class="py-2.5 px-2">
+                            <div class="font-bold text-slate-800">${escapeHtml(item.client || '')}</div>
+                            ${item.note ? `<div class="text-xs text-slate-500">${escapeHtml(item.note)}</div>` : ''}
+                        </td>
+                        <td class="py-2.5 px-2 text-right font-bold text-kn-blue">${rec}</td>
+                        <td class="py-2.5 px-2 text-right font-bold text-emerald-600">${liv}</td>
+                        <td class="py-2.5 px-2 text-right font-black ${diff >= 0 ? 'text-slate-800' : 'text-rose-600'}">${diff > 0 ? `+${diff}` : diff}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap">${sigBadges}</td>
+                        <td class="py-2.5 px-2 text-right no-print">
+                            <button type="button" data-delete="${escapeHtml(item.id)}" class="text-xs font-bold text-rose-600 hover:underline">Suppr.</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                tbody.querySelectorAll('[data-delete]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-delete');
+                        const updated = loadEntries().filter(x => String(x.id) !== String(id));
+                        saveEntries(updated);
+                        renderAll();
+                        showBanner('Ligne supprimée.', 'info');
+                    });
+                });
             }
-        }
-<!-- ... existing code ... -->
+
+            function setAuthenticated(userLabel) {
+                if (userLabel) {
+                    writeStore(SESSION_KEY, userLabel);
+                }
+                const activeUser = readStore(SESSION_KEY);
+                const loginScreen = document.getElementById('login-screen');
+                const appScreen = document.getElementById('app-screen');
+                const userDisplay = document.getElementById('user-display');
+
+                if (activeUser) {
+                    loginScreen.classList.add('hidden');
+                    appScreen.classList.remove('hidden');
+                    appScreen.classList.add('flex');
+                    if (userDisplay) userDisplay.textContent = activeUser;
+                    renderAll();
+                } else {
+                    appScreen.classList.add('hidden');
+                    appScreen.classList.remove('flex');
+                    loginScreen.classList.remove('hidden');
+                }
+            }
+
+            document.querySelectorAll('[data-clear]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-clear');
+                    if (target === 'sig-driver' && driverPad) driverPad.clear();
+                    if (target === 'sig-client' && clientPad) clientPad.clear();
+                });
+            });
+
+            document.getElementById('login-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const email = (document.getElementById('login-email').value || '').trim();
+                setAuthenticated(email || 'Chauffeur A.M.Y SERVICES');
+            });
+
+            document.getElementById('btn-demo-login').addEventListener('click', () => {
+                setAuthenticated('Démo Locale • A.M.Y SERVICES');
+            });
+
+            document.getElementById('btn-logout').addEventListener('click', () => {
+                removeStore(SESSION_KEY);
+                setAuthenticated('');
+            });
+
+            const dateInput = document.getElementById('entry-date');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().slice(0, 10);
+            }
+
+            document.getElementById('entry-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const entries = loadEntries();
+                entries.unshift({
+                    id: Date.now(),
+                    date: document.getElementById('entry-date').value,
+                    tour: document.getElementById('entry-tour').value,
+                    client: document.getElementById('entry-client').value.trim(),
+                    recues: Number(document.getElementById('entry-recues').value) || 0,
+                    livrees: Number(document.getElementById('entry-livrees').value) || 0,
+                    note: document.getElementById('entry-note').value.trim(),
+                    sigDriver: driverPad ? driverPad.toDataURL() : '',
+                    sigClient: clientPad ? clientPad.toDataURL() : ''
+                });
+                saveEntries(entries);
+                document.getElementById('entry-client').value = '';
+                document.getElementById('entry-recues').value = '0';
+                document.getElementById('entry-livrees').value = '0';
+                document.getElementById('entry-note').value = '';
+                if (driverPad) driverPad.clear();
+                if (clientPad) clientPad.clear();
+                renderAll();
+                showBanner('Mouvement enregistré avec succès.', 'success');
+            });
+
+            document.getElementById('filter-tour').addEventListener('change', renderAll);
+            document.getElementById('filter-search').addEventListener('input', renderAll);
+
+            document.getElementById('btn-export-csv').addEventListener('click', () => {
+                const entries = loadEntries();
+                const headers = ['Date', 'Tournee', 'Client', 'Recues', 'Livrees', 'Solde', 'Observation'];
+                const rows = entries.map(e => {
+                    const rec = Number(e.recues) || 0;
+                    const liv = Number(e.livrees) || 0;
+                    return [
+                        e.date || '',
+                        e.tour || '',
+                        `"${String(e.client || '').replace(/"/g, '""')}"`,
+                        rec,
+                        liv,
+                        rec - liv,
+                        `"${String(e.note || '').replace(/"/g, '""')}"`
+                    ].join(';');
+                });
+                const csv = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'palettes_kn_amy_services.csv';
+                a.click();
+                URL.revokeObjectURL(url);
+                showBanner('Export CSV généré.', 'success');
+            });
+
+            document.getElementById('btn-print').addEventListener('click', () => {
+                window.print();
+            });
+
+            document.getElementById('btn-clear-all').addEventListener('click', () => {
+                showBanner('Vider tout l’historique enregistré ?', 'warn', () => {
+                    saveEntries([]);
+                    renderAll();
+                    showBanner('Historique vidé.', 'info');
+                });
+            });
+
+            setAuthenticated(readStore(SESSION_KEY) || '');
+        })();
+    </script>
+</body>
+</html>
