@@ -180,7 +180,7 @@
                 </div>
             </section>
 
-            <!-- FORMULAIRE SAISIE + SIGNATURES -->
+            <!-- FORMULAIRE SAISIE + SCAN CMR + SIGNATURES -->
             <section class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-4 no-print">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                     <h2 class="text-base sm:text-lg font-extrabold text-kn-navy">Nouvelle saisie de palettes</h2>
@@ -232,10 +232,59 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label for="entry-note" class="block text-xs font-bold text-slate-700 mb-1">Observation / Réserve</label>
-                        <input type="text" id="entry-note" placeholder="Optionnel (ex. palettes abîmées, échange bon...)"
-                            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                        <div>
+                            <label for="entry-cmr" class="block text-xs font-bold text-slate-700 mb-1">N° Lettre de voiture / CMR</label>
+                            <input type="text" id="entry-cmr" placeholder="Ex. CMR-849201"
+                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                        </div>
+                        <div class="lg:col-span-2">
+                            <label for="entry-note" class="block text-xs font-bold text-slate-700 mb-1">Observation / Réserve</label>
+                            <input type="text" id="entry-note" placeholder="Optionnel (ex. palettes abîmées, échange bon...)"
+                                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-kn-blue">
+                        </div>
+                    </div>
+
+                    <!-- SCAN LETTRE DE VOITURE / CMR -->
+                    <div class="p-3.5 rounded-2xl bg-kn-light/60 border border-kn-blue/15 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-kn-navy">Scan Lettre de voiture / CMR</p>
+                                <p class="text-[11px] text-slate-600">Prenez une photo ou choisissez une image de la lettre de voiture pour l'associer à la tournée.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label for="cmr-camera-input"
+                                    class="cursor-pointer px-3 py-1.5 rounded-xl bg-kn-blue hover:bg-kn-navy text-white font-bold text-xs shadow-sm transition inline-flex items-center gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                    <span>Scanner (Caméra)</span>
+                                </label>
+                                <input type="file" id="cmr-camera-input" accept="image/*" capture="environment" class="hidden">
+
+                                <label for="cmr-file-input"
+                                    class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-kn-navy font-bold text-xs border border-slate-300 transition inline-flex items-center gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                    <span>Importer image</span>
+                                </label>
+                                <input type="file" id="cmr-file-input" accept="image/*" class="hidden">
+
+                                <button type="button" id="btn-clear-cmr" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200">
+                                    Retirer scan
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="cmr-preview-box" class="hidden flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-200">
+                            <img id="cmr-preview-img" src="" alt="Aperçu lettre de voiture CMR" class="w-16 h-16 object-cover rounded-lg border border-slate-200 shrink-0 cursor-pointer">
+                            <div class="min-w-0 flex-1">
+                                <p id="cmr-preview-name" class="text-xs font-bold text-slate-800 truncate">Lettre de voiture scannée</p>
+                                <p id="cmr-scan-status" class="text-[11px] text-slate-500 mt-0.5">Prête à être enregistrée avec la ligne.</p>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- DOUBLE SIGNATURE -->
@@ -276,7 +325,7 @@
                             <option value="1001">Tournée 1001</option>
                             <option value="1010">Tournée 1010</option>
                         </select>
-                        <input type="text" id="filter-search" placeholder="Filtrer client / date..."
+                        <input type="text" id="filter-search" placeholder="Filtrer client / CMR / date..."
                             class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 text-slate-700">
                     </div>
                 </div>
@@ -287,11 +336,11 @@
                             <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                 <th class="py-2.5 px-2">Date</th>
                                 <th class="py-2.5 px-2">Tournée</th>
-                                <th class="py-2.5 px-2">Client / Lieu</th>
+                                <th class="py-2.5 px-2">Client / CMR</th>
                                 <th class="py-2.5 px-2 text-right">Reçues</th>
                                 <th class="py-2.5 px-2 text-right">Livrées</th>
                                 <th class="py-2.5 px-2 text-right">Solde</th>
-                                <th class="py-2.5 px-2">Signatures</th>
+                                <th class="py-2.5 px-2">CMR &amp; Signatures</th>
                                 <th class="py-2.5 px-2 text-right no-print">Action</th>
                             </tr>
                         </thead>
@@ -302,11 +351,27 @@
         </main>
     </div>
 
+    <!-- MODALE APERÇU LETTRE DE VOITURE / CMR -->
+    <div id="cmr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-4 space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                <h3 id="cmr-modal-title" class="text-sm font-extrabold text-kn-navy">Lettre de voiture / CMR</h3>
+                <button type="button" id="btn-close-cmr-modal" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+                    Fermer
+                </button>
+            </div>
+            <div class="max-h-[65vh] overflow-auto flex items-center justify-center bg-slate-50 rounded-xl p-2 border border-slate-200">
+                <img id="cmr-modal-img" src="" alt="Lettre de voiture CMR" class="max-w-full h-auto rounded-lg">
+            </div>
+        </div>
+    </div>
+
     <script>
         (function () {
             const STORAGE_KEY = 'amy_palettes_kn_v1';
             const SESSION_KEY = 'amy_palettes_kn_session_v1';
             const memoryStore = {};
+            let currentCmrScan = null; // { name, dataUrl }
 
             // Stockage sécurisé avec repli mémoire si localStorage est bloqué
             function readStore(key) {
@@ -408,7 +473,11 @@
             }
 
             function saveEntries(entries) {
-                writeStore(STORAGE_KEY, JSON.stringify(entries));
+                try {
+                    writeStore(STORAGE_KEY, JSON.stringify(entries));
+                } catch (err) {
+                    showBanner('Mémoire locale pleine : essayez de retirer un scan volumineux.', 'warn');
+                }
             }
 
             function escapeHtml(str) {
@@ -417,6 +486,117 @@
                     .replace(/</g, '&lt;')
                     .replace(/>/g, '&gt;')
                     .replace(/"/g, '&quot;');
+            }
+
+            // Compression légère de l'image CMR pour un stockage local fluide
+            function compressCmrImage(file, maxWidth, quality) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+                            const canvas = document.createElement('canvas');
+                            canvas.width = Math.max(1, Math.round(img.width * scale));
+                            canvas.height = Math.max(1, Math.round(img.height * scale));
+                            const ctx = canvas.getContext('2d');
+                            if (!ctx) {
+                                resolve(String(reader.result || ''));
+                                return;
+                            }
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            resolve(canvas.toDataURL('image/jpeg', quality));
+                        };
+                        img.onerror = reject;
+                        img.src = String(reader.result || '');
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // Détection éventuelle d'un code-barres / QR sur la lettre de voiture si BarcodeDetector est supporté
+            async function detectBarcodeFromImage(dataUrl) {
+                if (typeof window.BarcodeDetector !== 'function') return '';
+                try {
+                    const detector = new window.BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'qr_code', 'data_matrix'] });
+                    const img = new Image();
+                    await new Promise((res, rej) => {
+                        img.onload = res;
+                        img.onerror = rej;
+                        img.src = dataUrl;
+                    });
+                    const codes = await detector.detect(img);
+                    if (Array.isArray(codes) && codes.length > 0 && codes[0].rawValue) {
+                        return String(codes[0].rawValue).trim();
+                    }
+                } catch (err) {
+                    // Détection optionnelle non bloquante
+                }
+                return '';
+            }
+
+            function updateCmrPreview() {
+                const box = document.getElementById('cmr-preview-box');
+                const img = document.getElementById('cmr-preview-img');
+                const nameEl = document.getElementById('cmr-preview-name');
+                const clearBtn = document.getElementById('btn-clear-cmr');
+                if (!box || !img || !nameEl || !clearBtn) return;
+
+                if (currentCmrScan && currentCmrScan.dataUrl) {
+                    img.src = currentCmrScan.dataUrl;
+                    nameEl.textContent = currentCmrScan.name || 'Lettre de voiture CMR';
+                    box.classList.remove('hidden');
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    img.src = '';
+                    nameEl.textContent = '';
+                    box.classList.add('hidden');
+                    clearBtn.classList.add('hidden');
+                }
+            }
+
+            async function handleCmrFileSelected(file) {
+                if (!file) return;
+                const statusEl = document.getElementById('cmr-scan-status');
+                try {
+                    const compressedDataUrl = await compressCmrImage(file, 1024, 0.72);
+                    currentCmrScan = {
+                        name: file.name || `CMR_${new Date().toISOString().slice(0, 10)}.jpg`,
+                        dataUrl: compressedDataUrl
+                    };
+                    updateCmrPreview();
+
+                    const detectedCode = await detectBarcodeFromImage(compressedDataUrl);
+                    const cmrInput = document.getElementById('entry-cmr');
+                    if (detectedCode && cmrInput && !cmrInput.value.trim()) {
+                        cmrInput.value = detectedCode;
+                        if (statusEl) statusEl.textContent = `Code détecté automatiquement : ${detectedCode}`;
+                        showBanner(`Référence CMR détectée : ${detectedCode}`, 'success');
+                    } else if (statusEl) {
+                        statusEl.textContent = 'Lettre de voiture prête à être enregistrée avec la ligne.';
+                        showBanner('Lettre de voiture scannée et jointe à la saisie.', 'success');
+                    }
+                } catch (err) {
+                    showBanner('Impossible de lire l’image de la lettre de voiture.', 'warn');
+                }
+            }
+
+            function openCmrModal(title, dataUrl) {
+                const modal = document.getElementById('cmr-modal');
+                const modalTitle = document.getElementById('cmr-modal-title');
+                const modalImg = document.getElementById('cmr-modal-img');
+                if (!modal || !modalTitle || !modalImg || !dataUrl) return;
+                modalTitle.textContent = title || 'Lettre de voiture / CMR';
+                modalImg.src = dataUrl;
+                modal.classList.remove('hidden');
+            }
+
+            function closeCmrModal() {
+                const modal = document.getElementById('cmr-modal');
+                const modalImg = document.getElementById('cmr-modal-img');
+                if (modal) modal.classList.add('hidden');
+                if (modalImg) modalImg.src = '';
             }
 
             function initSignaturePad(canvasId) {
@@ -504,7 +684,7 @@
 
                 const visible = entries.filter(e => {
                     const matchTour = tourFilter === 'ALL' || String(e.tour) === tourFilter;
-                    const hay = `${e.date || ''} ${e.tour || ''} ${e.client || ''} ${e.note || ''}`.toLowerCase();
+                    const hay = `${e.date || ''} ${e.tour || ''} ${e.client || ''} ${e.cmr || ''} ${e.note || ''}`.toLowerCase();
                     const matchSearch = !searchFilter || hay.includes(searchFilter);
                     return matchTour && matchSearch;
                 });
@@ -540,7 +720,11 @@
                     const tr = document.createElement('tr');
                     tr.className = 'hover:bg-slate-50/80';
 
+                    const cmrBtn = item.cmrScan
+                        ? `<button type="button" data-view-cmr="${escapeHtml(item.id)}" class="px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-[10px] font-bold">Voir CMR</button>`
+                        : '';
                     const sigBadges = [
+                        cmrBtn,
                         item.sigDriver ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Chauffeur</span>' : '',
                         item.sigClient ? '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Client</span>' : ''
                     ].filter(Boolean).join(' ') || '<span class="text-slate-300 text-xs">—</span>';
@@ -550,17 +734,29 @@
                         <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-lg bg-kn-light text-kn-blue font-bold text-xs">${escapeHtml(item.tour || '')}</span></td>
                         <td class="py-2.5 px-2">
                             <div class="font-bold text-slate-800">${escapeHtml(item.client || '')}</div>
+                            ${item.cmr ? `<div class="text-[11px] font-semibold text-kn-blue">CMR : ${escapeHtml(item.cmr)}</div>` : ''}
                             ${item.note ? `<div class="text-xs text-slate-500">${escapeHtml(item.note)}</div>` : ''}
                         </td>
                         <td class="py-2.5 px-2 text-right font-bold text-kn-blue">${rec}</td>
                         <td class="py-2.5 px-2 text-right font-bold text-emerald-600">${liv}</td>
                         <td class="py-2.5 px-2 text-right font-black ${diff >= 0 ? 'text-slate-800' : 'text-rose-600'}">${diff > 0 ? `+${diff}` : diff}</td>
-                        <td class="py-2.5 px-2 whitespace-nowrap">${sigBadges}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap space-x-1">${sigBadges}</td>
                         <td class="py-2.5 px-2 text-right no-print">
                             <button type="button" data-delete="${escapeHtml(item.id)}" class="text-xs font-bold text-rose-600 hover:underline">Suppr.</button>
                         </td>
                     `;
                     tbody.appendChild(tr);
+                });
+
+                tbody.querySelectorAll('[data-view-cmr]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-view-cmr');
+                        const found = loadEntries().find(x => String(x.id) === String(id));
+                        if (found && found.cmrScan) {
+                            const label = found.cmr ? `CMR ${found.cmr} — ${found.client || ''}` : (found.client || 'Lettre de voiture CMR');
+                            openCmrModal(label, found.cmrScan);
+                        }
+                    });
                 });
 
                 tbody.querySelectorAll('[data-delete]').forEach(btn => {
@@ -604,6 +800,34 @@
                 });
             });
 
+            document.getElementById('cmr-camera-input').addEventListener('change', e => {
+                const file = e.target.files && e.target.files[0];
+                handleCmrFileSelected(file);
+                e.target.value = '';
+            });
+
+            document.getElementById('cmr-file-input').addEventListener('change', e => {
+                const file = e.target.files && e.target.files[0];
+                handleCmrFileSelected(file);
+                e.target.value = '';
+            });
+
+            document.getElementById('btn-clear-cmr').addEventListener('click', () => {
+                currentCmrScan = null;
+                updateCmrPreview();
+            });
+
+            document.getElementById('cmr-preview-img').addEventListener('click', () => {
+                if (currentCmrScan && currentCmrScan.dataUrl) {
+                    openCmrModal(currentCmrScan.name || 'Aperçu lettre de voiture', currentCmrScan.dataUrl);
+                }
+            });
+
+            document.getElementById('btn-close-cmr-modal').addEventListener('click', closeCmrModal);
+            document.getElementById('cmr-modal').addEventListener('click', e => {
+                if (e.target.id === 'cmr-modal') closeCmrModal();
+            });
+
             document.getElementById('login-form').addEventListener('submit', e => {
                 e.preventDefault();
                 const email = (document.getElementById('login-email').value || '').trim();
@@ -632,17 +856,23 @@
                     date: document.getElementById('entry-date').value,
                     tour: document.getElementById('entry-tour').value,
                     client: document.getElementById('entry-client').value.trim(),
+                    cmr: document.getElementById('entry-cmr').value.trim(),
                     recues: Number(document.getElementById('entry-recues').value) || 0,
                     livrees: Number(document.getElementById('entry-livrees').value) || 0,
                     note: document.getElementById('entry-note').value.trim(),
+                    cmrScan: currentCmrScan ? currentCmrScan.dataUrl : '',
+                    cmrName: currentCmrScan ? currentCmrScan.name : '',
                     sigDriver: driverPad ? driverPad.toDataURL() : '',
                     sigClient: clientPad ? clientPad.toDataURL() : ''
                 });
                 saveEntries(entries);
                 document.getElementById('entry-client').value = '';
+                document.getElementById('entry-cmr').value = '';
                 document.getElementById('entry-recues').value = '0';
                 document.getElementById('entry-livrees').value = '0';
                 document.getElementById('entry-note').value = '';
+                currentCmrScan = null;
+                updateCmrPreview();
                 if (driverPad) driverPad.clear();
                 if (clientPad) clientPad.clear();
                 renderAll();
@@ -654,7 +884,7 @@
 
             document.getElementById('btn-export-csv').addEventListener('click', () => {
                 const entries = loadEntries();
-                const headers = ['Date', 'Tournee', 'Client', 'Recues', 'Livrees', 'Solde', 'Observation'];
+                const headers = ['Date', 'Tournee', 'Client', 'CMR', 'Recues', 'Livrees', 'Solde', 'Scan_CMR', 'Observation'];
                 const rows = entries.map(e => {
                     const rec = Number(e.recues) || 0;
                     const liv = Number(e.livrees) || 0;
@@ -662,9 +892,11 @@
                         e.date || '',
                         e.tour || '',
                         `"${String(e.client || '').replace(/"/g, '""')}"`,
+                        `"${String(e.cmr || '').replace(/"/g, '""')}"`,
                         rec,
                         liv,
                         rec - liv,
+                        e.cmrScan ? 'Oui' : 'Non',
                         `"${String(e.note || '').replace(/"/g, '""')}"`
                     ].join(';');
                 });
