@@ -1158,17 +1158,32 @@
         }
 
         async function deleteEntry(id) {
+            if (!id) {
+                showToast("Identifiant de fiche introuvable.", "error");
+                return;
+            }
+
             if (firebaseEnabled && db) {
                 try {
                     await deleteDoc(doc(db, "palettes_tours", id));
+                    entries = entries.filter(e => String(e.id) !== String(id));
+                    updateDashboard();
+                    renderHistory();
                     showToast("Fiche supprimée du Cloud.", "info");
                     return;
-                } catch {
-                    showToast("Impossible de supprimer sur le serveur.", "error");
+                } catch (err) {
+                    const code = err && err.code ? err.code : "erreur";
+                    showToast(`Suppression Cloud refusée (${code}). Vérifiez les règles Firestore.`, "error");
                     return;
                 }
             }
-            entries = entries.filter(e => e.id !== id);
+
+            const beforeCount = entries.length;
+            entries = entries.filter(e => String(e.id) !== String(id));
+            if (entries.length === beforeCount) {
+                showToast("Ligne introuvable dans la liste locale.", "error");
+                return;
+            }
             saveEntriesToLocal();
             updateDashboard();
             renderHistory();
