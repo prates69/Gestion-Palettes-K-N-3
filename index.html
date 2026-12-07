@@ -63,8 +63,8 @@
         <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-white/20">
             <div class="flex items-center justify-between gap-2 mb-4">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-kn-light">Sous-traitance KUEHNE+NAGEL</span>
-                <span id="auth-mode-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                    Mode Local
+                <span id="auth-mode-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    Cloud Firebase
                 </span>
             </div>
 
@@ -97,10 +97,10 @@
                 </button>
             </form>
 
-            <div id="demo-access-box" class="mt-5 pt-5 border-t border-slate-200">
+            <div id="demo-access-box" class="hidden mt-5 pt-5 border-t border-slate-200">
                 <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 mb-3">
                     <p class="text-[11px] text-kn-navy leading-relaxed">
-                        <strong>Mode autonome sans frais :</strong> Firebase n'est pas encore configuré. Vous pouvez utiliser immédiatement l'application en mode local sécurisé sur cet appareil.
+                        <strong>Mode autonome sans frais :</strong> Vous pouvez utiliser immédiatement l'application en mode local sécurisé sur cet appareil.
                     </p>
                 </div>
                 <button type="button" id="btn-demo-login"
@@ -127,8 +127,8 @@
                     <div class="min-w-0 leading-tight">
                         <div class="flex items-center gap-1.5">
                             <h1 class="text-xs sm:text-base font-extrabold tracking-tight truncate">Palettes Europe K+N</h1>
-                            <span id="sync-status-badge" class="hidden sm:inline-block shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
-                                Mode Local
+                            <span id="sync-status-badge" class="hidden sm:inline-block shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                                Cloud Synchronisé
                             </span>
                         </div>
                         <p class="hidden sm:block text-xs text-slate-300 truncate">
@@ -530,12 +530,12 @@
         import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const FIREBASE_CONFIG = {
-            apiKey: "",
-            authDomain: "",
-            projectId: "",
-            storageBucket: "",
-            messagingSenderId: "",
-            appId: ""
+            apiKey: "AIzaSyBGSJ-2v1xckvAuC7v3ZmDKBy5lcWXx0nQ",
+            authDomain: "gestion-palettes-kn.firebaseapp.com",
+            projectId: "gestion-palettes-kn",
+            storageBucket: "gestion-palettes-kn.firebasestorage.app",
+            messagingSenderId: "728255605190",
+            appId: "1:728255605190:web:ea74bbf15c01e86ccb6ac7"
         };
 
         const TOURS = {
@@ -715,7 +715,6 @@
         }
 
         function getInitialDemoEntries() {
-            const today = getTodayISO();
             const dYesterday = new Date();
             dYesterday.setDate(dYesterday.getDate() - 1);
             const yesterday = `${dYesterday.getFullYear()}-${String(dYesterday.getMonth() + 1).padStart(2, "0")}-${String(dYesterday.getDate()).padStart(2, "0")}`;
@@ -1147,7 +1146,7 @@
                     showToast("Fiche tournée enregistrée et synchronisée dans le Cloud.", "success");
                     return;
                 } catch (err) {
-                    showToast("Erreur Cloud Firestore, sauvegarde locale effectuée.", "error");
+                    showToast("Erreur Cloud Firestore (vérifiez les règles), sauvegarde locale effectuée.", "error");
                 }
             }
             entries.unshift(newEntry);
